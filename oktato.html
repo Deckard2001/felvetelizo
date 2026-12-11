@@ -34,7 +34,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55; }
-.wrap { max-width: 760px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+.wrap { max-width: 900px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
 h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.15; }
 .eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
 header.top { padding-block: 36px 20px; display: grid; gap: 10px; }
@@ -55,7 +55,13 @@ main { display: grid; gap: 20px; padding-bottom: 48px; }
 .start input { flex: 1 1 260px; min-width: 0; font: inherit; font-size: 16px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 11px 12px; }
 .recent { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 14px; color: var(--muted); }
 
-.qrsheet { justify-items: center; text-align: center; }
+.qrsheet { padding-block: 26px; }
+.qrgrid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px 28px; align-items: center; }
+.qrart { margin: 0; }
+.qrart img { display: block; width: 100%; height: auto; }
+.qrside { display: grid; justify-items: center; gap: 12px; text-align: center; min-width: 0; }
+.qrcall { font-family: var(--font-display); font-size: 18px; font-weight: 600; color: var(--ink-2); }
+@media (max-width: 700px) { .qrgrid { grid-template-columns: 1fr; } .qrart { max-width: 380px; width: 100%; justify-self: center; } }
 .qrsheet h2 { font-size: clamp(24px, 5vw, 34px); }
 .qr { background: #fff; border-radius: 12px; padding: 12px; width: min(300px, 80vw); }
 .qr svg { display: block; width: 100%; height: auto; }
@@ -147,12 +153,18 @@ footer { padding-block: 0 40px; }
 
   <!-- 2. QR-kód -->
   <section class="sheet qrsheet" id="scQr" hidden>
-    <h2 id="gName"></h2>
-    <div class="qr" id="qrBox" aria-label="QR-kód a kérdőívhez"></div>
-    <div class="qrlink" id="qrLink"></div>
-    <div class="row">
-      <button type="button" class="linkbtn" id="copyLink">Link másolása</button>
-      <button type="button" class="linkbtn" id="dlQr">QR-kód letöltése</button>
+    <div class="qrgrid">
+      <figure class="qrart"><img src="img/csapat.webp?v=1" alt="Négy fiatal, a négy felvételizőtípus: kalandvágyó, lázadó, akadémikus és nagyravágyó" width="900" height="720"></figure>
+      <div class="qrside">
+        <h2 id="gName"></h2>
+        <p class="qrcall">Milyen felvételiző vagy? Olvasd be a kódot!</p>
+        <div class="qr" id="qrBox" aria-label="QR-kód a kérdőívhez"></div>
+        <div class="qrlink" id="qrLink"></div>
+        <div class="row">
+          <button type="button" class="linkbtn" id="copyLink">Link másolása</button>
+          <button type="button" class="linkbtn" id="dlQr">QR-kód letöltése</button>
+        </div>
+      </div>
     </div>
   </section>
 

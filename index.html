@@ -262,6 +262,18 @@ footer { padding-block: 0 40px; }
   <h1>Milyen felvételiző vagy?</h1>
   <p>Jelöld meg, mennyire értesz egyet az alábbi állításokkal arról, milyen egyetemet keresel. Ha minden kérdésre válaszoltál, külön oldalon megkapod az értékelést: melyik felvételizőtípushoz állsz a legközelebb, mi a fontosabb és mi a kevésbé fontos számodra, és hogyan illeszkedik egy általad választott egyetem kommunikációja ahhoz, amit keresel.</p>
   <div class="grouppill" id="groupPill" hidden></div>
+  <p class="nosave" id="noSave">A válaszaidat nem mentjük el, mindent a saját böngésződ számol ki.</p>
+</header>
+
+<div class="bar" id="bar">
+  <div class="wrap">
+    <div class="progress" aria-hidden="true"><i id="prog"></i></div>
+    <div class="count" id="count">0 / 22 kérdés</div>
+  </div>
+</div>
+
+<main class="wrap">
+  <form id="quiz" novalidate></form>
   <div class="consent" id="consentBox" hidden>
     <details>
       <summary>Tájékoztató az adatkezelésről</summary>
@@ -275,18 +287,6 @@ footer { padding-block: 0 40px; }
     </details>
     <label class="consent-check"><input type="checkbox" id="consent"> <span>Elolvastam a tájékoztatót, és hozzájárulok, hogy a válaszaimat névtelenül, kutatási célra rögzítsék.</span></label>
   </div>
-  <p class="nosave" id="noSave">A válaszaidat nem mentjük el, mindent a saját böngésződ számol ki.</p>
-</header>
-
-<div class="bar" id="bar">
-  <div class="wrap">
-    <div class="progress" aria-hidden="true"><i id="prog"></i></div>
-    <div class="count" id="count">0 / 22 kérdés</div>
-  </div>
-</div>
-
-<main class="wrap">
-  <form id="quiz" novalidate></form>
   <div class="actions">
     <button type="submit" form="quiz" class="btn" id="submitBtn">Kérem az értékelést</button>
     <span class="hint" id="hint" hidden></span>
@@ -819,11 +819,20 @@ footer { padding-block: 0 40px; }
     show("result");
     const stat = $("saveStat");
     if (SCRIPT_URL && !isSample && $("consent").checked) stat.textContent = "A válaszaid mentése folyamatban…";
-    sendResult(raw, r.best).then(s => {
-      stat.textContent = s === "ok" ? "A válaszaidat névtelenül rögzítettük. Köszönjük!"
-        : s === "pending" ? "A válaszaid mentése folyamatban. Ha most bezárod az oldalt, a következő megnyitáskor küldjük el."
-        : SCRIPT_URL && !isSample && !$("consent").checked ? "A válaszaidat nem rögzítettük." : "";
-    });
+    const showStat = s => {
+      if (s === "ok") stat.textContent = "A válaszaidat névtelenül rögzítettük. Köszönjük!";
+      else if (s === "pending") stat.textContent = "A válaszaid mentése folyamatban. Ha most bezárod az oldalt, a következő megnyitáskor küldjük el.";
+      else if (SCRIPT_URL && !isSample && !$("consent").checked) {
+        // nem járult hozzá: utólag is elmentheti
+        stat.innerHTML = `A válaszaidat nem rögzítettük, mert nem jelölted be a hozzájárulást. <button type="button" class="linkbtn" id="lateConsent">Hozzájárulok, mentsétek el</button>`;
+        $("lateConsent").addEventListener("click", () => {
+          $("consent").checked = true;
+          stat.textContent = "A válaszaid mentése folyamatban…";
+          sendResult(raw, r.best).then(showStat);
+        });
+      } else stat.textContent = "";
+    };
+    sendResult(raw, r.best).then(showStat);
   }
 
   $("quiz").addEventListener("submit", e => {
