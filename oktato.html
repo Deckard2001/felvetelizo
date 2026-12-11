@@ -401,7 +401,7 @@ footer { padding-block: 0 40px; }
     $("pageTitle").textContent = "Olvassátok be a QR-kódot";
     $("gName").textContent = g.nev;
     $("qrBox").innerHTML = qrSvg(link);
-    $("qrLink").innerHTML = `vagy nyissátok meg: <b>${esc(link.replace(/^https?:\/\//, ""))}</b>`;
+    $("qrLink").innerHTML = `vagy nyissátok meg: <a href="${esc(link)}" style="color:var(--ink);font-weight:600">${esc(link.replace(/^https?:\/\//, ""))}</a>`;
     $("copyLink").onclick = e => { if (navigator.clipboard) navigator.clipboard.writeText(link).then(() => { e.target.textContent = "Másolva"; setTimeout(() => { e.target.textContent = "Link másolása"; }, 1500); }, () => {}); };
     $("dlQr").onclick = () => downloadQr(link, g.code);
     $("scStart").hidden = true; $("scQr").hidden = false; $("scRes").hidden = false;
