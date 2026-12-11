@@ -188,7 +188,7 @@ footer { padding-block: 0 40px; }
   const C3 = [[3,3,0,2,2,-1,-1,-3,1,2,-3,-3,-3,-3,-3,0,1,1,3,-1,3,3],[0,0,2,-1,-1,-1,0,2,2,2,2,2,3,3,3,1,-2,1,-1,-1,-3,-3],
               [0,0,2,-2,2,1,0,3,0,-1,0,-2,-2,3,2,0,-3,2,-1,0,-2,-2],[2,1,3,3,2,0,0,-1,-1,1,-1,1,-1,-1,1,1,3,0,2,3,3,3]];
   const CENTRES = C3.map(r => r.map(v => v / 3));
-  const IMGS = ["img/akademikusok-arc.webp", "img/lazadok-arc.webp", "img/kalandvagyok-arc.webp", "img/nagyravagyok-arc.webp"];
+  const IMGS = ["img/akademikusok-arc.webp?v=2", "img/lazadok-arc.webp?v=2", "img/kalandvagyok-arc.webp?v=2", "img/nagyravagyok-arc.webp?v=2"];
   const GROUPS = [["Akadémikusok", "var(--g1)", "gyakorlatias tudás, technológia, karrier"], ["Lázadók", "var(--g2)", "közösség, felelősség, sokszínűség"],
                   ["Kalandvágyók", "var(--g3)", "egyetemi város, külföld, élmények"], ["Nagyravágyók", "var(--g4)", "rang, hagyomány, elismert oktatók"]];
   // Beszélgetésindító kérdések az osztálynak, dimenziónként
@@ -346,7 +346,7 @@ footer { padding-block: 0 40px; }
       <div class="sheet">
         <h3>A típusok megoszlása</h3>
         <div style="display:grid;gap:12px">${GROUPS.map(([nm, col, tg], k) => `
-          <div class="trow"><span class="tname"><img src="${IMGS[k]}" alt="" width="44" height="44" style="--gc:${col}"><span>${nm}<small>${GROUPS[k][2]}</small></span></span>
+          <div class="trow"><span class="tname"><img src="${IMGS[k]}" onerror="this.onerror=null;this.src=this.src.split('?')[0]+'?r='+Date.now()" alt="" width="44" height="44" style="--gc:${col}"><span>${nm}<small>${GROUPS[k][2]}</small></span></span>
             <div class="ttrack"><div class="tfill" style="width:${share[k] * 100}%;background:${col}"></div><div class="tref" style="left:${REF.share[k] * 100}%"></div></div>
             <span class="tv"><b>${pct(share[k])}</b> · minta: ${pct(REF.share[k])}</span></div>`).join("")}
         </div>

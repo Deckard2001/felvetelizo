@@ -299,7 +299,6 @@ footer { padding-block: 0 40px; }
 </div>
 
 <footer class="wrap">
-  <p class="method"><a class="uweb" href="oktato.html">Oktatói felület: csoport létrehozása és a csoport eredményei →</a></p>
   <p class="method">A besorolás a 2024-es <i>Milyen felvételiző vagy?</i> kutatás eljárását követi (romániai magyar középiskolások, N = 1177). A válaszokat a kutatás súlyozott mintájához viszonyítva standardizáljuk, majd minden kitöltő saját átlagához centráljuk, így az eredmény azt mutatja, mit tartasz a többi szemponthoz képest fontosabbnak. A kitöltőt a négy elméleti típusprofil közül ahhoz soroljuk, amelyikhez a legközelebb áll.</p>
 </footer>
 
@@ -370,16 +369,16 @@ footer { padding-block: 0 40px; }
                [-0.277,-0.173,0.06,0.338,0.067,-0.111,0.127,-0.489,-0.472,-0.171,-0.187,0.177,-0.047,-0.344,0.064,0.099,0.505,-0.277,0.216,0.378,0.294,0.155]];
 
   const GROUPS = [
-    { name: "Akadémikus", img: "img/akademikusok.webp", plural: "Akadémikusok", color: "var(--g1)",
+    { name: "Akadémikus", img: "img/akademikusok.webp?v=2", plural: "Akadémikusok", color: "var(--g1)",
       tag: "Gyakorlatias tudás, technológia, karrier",
       text: "Olyan egyetemet keresel, ahol a képzés elméletileg megalapozott, mégis gyakorlatias, és az egész személyiséget fejleszti. Fontos számodra az intézmény múltja, az oktatók szakmai rangja és a korszerű technológia, és az is, hogy az egyetem vállalati partnerekkel és karrierirodával segítse a pályakezdést. A diákélet, a szórakozási lehetőségek és a társadalmi szerepvállalás kevésbé szempont nálad." },
-    { name: "Lázadó", img: "img/lazadok.webp", plural: "Lázadók", color: "var(--g2)",
+    { name: "Lázadó", img: "img/lazadok.webp?v=2", plural: "Lázadók", color: "var(--g2)",
       tag: "Közösség, felelősség, sokszínűség",
       text: "Számodra az egyetem közösség és felelősség. Fontos, hogy legyen környezettudatos, segítse a helyi közösséget, támogassa a kisebbségeket, és adjon teret az önkifejezésnek. Számít a diákszervezet és a közvetlen tanár–diák kapcsolat, és nyitott vagy az új technológiákra. A karrierígéretek, a híres végzettek és az intézményi presztízs kevésbé győznek meg." },
-    { name: "Kalandvágyó", img: "img/kalandvagyok.webp", plural: "Kalandvágyók", color: "var(--g3)",
+    { name: "Kalandvágyó", img: "img/kalandvagyok.webp?v=2", plural: "Kalandvágyók", color: "var(--g3)",
       tag: "Egyetemi város, külföld, élmények",
       text: "Az egyetem nálad élmény és lehetőség. Pezsgő egyetemi várost keresel sok kulturális és szabadidős programmal, szívesen mennél Erasmusra vagy más külföldi programra, és fontos, hogy legyen helye az önkifejezésnek. A volt diákok véleményének jobban hiszel, mint a reklámnak. A hagyomány, a híres végzettek és a karrierígéretek kevésbé számítanak." },
-    { name: "Nagyravágyó", img: "img/nagyravagyok.webp", plural: "Nagyravágyók", color: "var(--g4)",
+    { name: "Nagyravágyó", img: "img/nagyravagyok.webp?v=2", plural: "Nagyravágyók", color: "var(--g4)",
       tag: "Rang, hagyomány, elismert oktatók",
       text: "Az intézmény rangja és hagyománya meghatározó számodra. Vonzanak az elismert oktatók, a híres végzettek és az egyetem múltja, és szívesen viselnéd az egyetem logóját is. Fontos a közvetlen tanár–diák kapcsolat, a vállalati kapcsolatok és a karriertámogatás. Az egyetemi város kínálta élmények és a technológiai újdonságok kevésbé döntenek nálad." }
   ];
@@ -749,7 +748,7 @@ footer { padding-block: 0 40px; }
           <h1>${g.name} vagy</h1>
           <div class="tag">${g.tag}</div>
         </div>
-        <figure class="res-art"><img src="${g.img}" alt="${esc(g.plural)}: három fiatal a típus jellegzetes öltözetében" width="640" height="800"></figure>
+        <figure class="res-art"><img src="${g.img}" onerror="this.onerror=null;this.src=this.src.split('?')[0]+'?r='+Date.now()" alt="${esc(g.plural)}: három fiatal a típus jellegzetes öltözetében" width="640" height="800"></figure>
       </div>
       <div class="sheet flowerwrap" style="--gc:${g.color}">
         <h3>A profilod a 11 dimenzión</h3>
@@ -789,7 +788,7 @@ footer { padding-block: 0 40px; }
       </div>
       <div class="sheet">
         <h3>Mennyire állsz közel a négy típushoz?</h3>
-        <div class="sim">${sim.map(s => `<div class="simrow${s.k === r.best ? " on" : ""}"><span class="who"><img src="${GROUPS[s.k].img.replace(".webp", "-arc.webp")}" alt="" width="40" height="40" style="--gc:${GROUPS[s.k].color}">${GROUPS[s.k].plural}</span>
+        <div class="sim">${sim.map(s => `<div class="simrow${s.k === r.best ? " on" : ""}"><span class="who"><img src="${GROUPS[s.k].img.replace(".webp", "-arc.webp")}" onerror="this.onerror=null;this.src=this.src.split('?')[0]+'?r='+Date.now()" alt="" width="40" height="40" style="--gc:${GROUPS[s.k].color}">${GROUPS[s.k].plural}</span>
           <div class="track"><div class="fill" style="width:${s.pct}%;background:${GROUPS[s.k].color}"></div></div>
           <span class="val">${s.pct}%</span></div>`).join("")}</div>
         <p class="method">A legközelebbi típus 100%, a legtávolabbi 0%. A másik két típus sávja azt mutatja, hol helyezkedik el a profilod a kettő között: minél hosszabb, annál közelebb állsz hozzá.</p>
