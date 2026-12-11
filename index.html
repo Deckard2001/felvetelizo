@@ -681,7 +681,9 @@ footer { padding-block: 0 40px; }
     const top = [...didx].sort((a, b) => dim[b] - dim[a]).slice(0, 3);
     const low = [...didx].sort((a, b) => dim[a] - dim[b]).slice(0, 3);
     const dmin = Math.min(...r.d);
-    const sim = GROUPS.map((gg, k) => ({ k, pct: Math.round(dmin / r.d[k] * 100) }));
+    const dmax = Math.max(...r.d);
+    // A legközelebbi típus 100, a legtávolabbi 0, a másik kettő a kettő közötti helyzete szerint
+    const sim = GROUPS.map((gg, k) => ({ k, pct: Math.round((dmax - r.d[k]) / (dmax - dmin || 1) * 100) }));
     const dm = dim.reduce((s, x) => s + x, 0) / dim.length;
     const dc = dim.map(v => v - dm), nrm = Math.hypot(...dc) || 1;
     const allFit = UNIS.map(u => u.p.reduce((s, p, k) => s + p * dc[k], 0) / nrm);
@@ -734,7 +736,7 @@ footer { padding-block: 0 40px; }
         <div class="sim">${sim.map(s => `<div class="simrow${s.k === r.best ? " on" : ""}"><span>${GROUPS[s.k].plural}</span>
           <div class="track"><div class="fill" style="width:${s.pct}%;background:${GROUPS[s.k].color}"></div></div>
           <span class="val">${s.pct}%</span></div>`).join("")}</div>
-        <p class="method">A legközelebbi típus 100%, a többi ehhez viszonyítva: minél rövidebb a sáv, annál távolabb áll a profilod az adott típustól.</p>
+        <p class="method">A legközelebbi típus 100%, a legtávolabbi 0%. A másik két típus sávja azt mutatja, hol helyezkedik el a profilod a kettő között: minél hosszabb, annál közelebb állsz hozzá.</p>
       </div>
       <div class="res-actions">
         <button type="button" class="btn secondary" id="editBtn">Válaszaim módosítása</button>

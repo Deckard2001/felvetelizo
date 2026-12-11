@@ -89,6 +89,36 @@ main { display: grid; gap: 20px; padding-bottom: 48px; }
 .flower .core { fill: var(--paper); }
 .flower .dlab { fill: var(--ink-2); font-family: var(--font-body); }
 .flower .dlab.top { fill: var(--ink); font-weight: 600; }
+.lg-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+.lg-mean { width: 3px; height: 14px; background: var(--ink); }
+.tname { display: grid; gap: 1px; min-width: 0; }
+.tname small { font-size: 11.5px; color: var(--muted); line-height: 1.3; }
+.drow { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 12px; align-items: center; font-size: 14px; }
+@media (max-width: 520px) { .drow { grid-template-columns: 1fr; gap: 3px; } }
+.dtrack { position: relative; height: 14px; }
+.dtrack::before { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--muted); }
+.dbar { position: absolute; top: 1px; height: 12px; border-radius: 3px; }
+.dbar.up { background: var(--accent); }
+.dbar.down { background: var(--muted); opacity: .7; }
+.dcap { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 12px; font-size: 11.5px; color: var(--muted); }
+.dcap div:last-child { display: flex; justify-content: space-between; }
+@media (max-width: 520px) { .dcap { grid-template-columns: 1fr; } .dcap div:first-child { display: none; } }
+.trow2 { display: grid; grid-template-columns: 170px minmax(0, 1fr) 44px; gap: 12px; align-items: center; font-size: 14px; }
+@media (max-width: 520px) { .trow2 { grid-template-columns: 120px minmax(0, 1fr) 40px; } }
+.trow2 .fill2 { height: 12px; border-radius: 3px; background: var(--accent); }
+.trow2 .v { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: 13.5px; }
+.strip { width: 100%; height: auto; display: block; }
+.strip .lab { fill: var(--ink-2); font-size: 13px; font-family: var(--font-body); }
+.strip .lab.hi { fill: var(--ink); font-weight: 600; }
+.strip .base { stroke: var(--line); stroke-width: 1; }
+.strip .zero { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 3 4; }
+.strip .dot { opacity: .6; }
+.strip .mean { fill: var(--ink); }
+.strip .cap { fill: var(--muted); font-size: 11.5px; font-family: var(--font-body); }
+.c0 { fill: var(--g1); } .c1 { fill: var(--g2); } .c2 { fill: var(--g3); } .c3 { fill: var(--g4); }
+.talk ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+.talk li { font-size: 15px; }
+.talk li span { display: block; font-size: 12.5px; color: var(--muted); }
 footer { padding-block: 0 40px; }
 </style>
 </head>
@@ -154,7 +184,22 @@ footer { padding-block: 0 40px; }
   const C3 = [[3,3,0,2,2,-1,-1,-3,1,2,-3,-3,-3,-3,-3,0,1,1,3,-1,3,3],[0,0,2,-1,-1,-1,0,2,2,2,2,2,3,3,3,1,-2,1,-1,-1,-3,-3],
               [0,0,2,-2,2,1,0,3,0,-1,0,-2,-2,3,2,0,-3,2,-1,0,-2,-2],[2,1,3,3,2,0,0,-1,-1,1,-1,1,-1,-1,1,1,3,0,2,3,3,3]];
   const CENTRES = C3.map(r => r.map(v => v / 3));
-  const GROUPS = [["Akadémikusok", "var(--g1)"], ["Lázadók", "var(--g2)"], ["Kalandvágyók", "var(--g3)"], ["Nagyravágyók", "var(--g4)"]];
+  const GROUPS = [["Akadémikusok", "var(--g1)", "gyakorlatias tudás, technológia, karrier"], ["Lázadók", "var(--g2)", "közösség, felelősség, sokszínűség"],
+                  ["Kalandvágyók", "var(--g3)", "egyetemi város, külföld, élmények"], ["Nagyravágyók", "var(--g4)", "rang, hagyomány, elismert oktatók"]];
+  // Beszélgetésindító kérdések az osztálynak, dimenziónként
+  const TALK = [
+    "Mit vártok inkább az egyetemtől: a munkához szükséges gyakorlati tudást, vagy azt, hogy emberként is fejlődjetek?",
+    "Mennyire fontos nektek, hogy az oktatók személyesen ismerjenek? Választanátok-e egyetemet egy tanár miatt?",
+    "Ki tervez külföldi tanulmányokat, és mit remél tőle? Mi tartja vissza azokat, akik nem terveznek?",
+    "Közel maradnátok otthonhoz, vagy inkább egy nagy egyetemi városba mennétek? Miért?",
+    "Mennyire számít nektek, hogy egy egyetem modern eszközökkel és digitális módszerekkel tanít?",
+    "Elvárjátok-e egy egyetemtől, hogy tegyen valamit a környezetért és a helyi közösségért?",
+    "Mit jelent nektek a befogadó egyetem? Számít-e, milyen támogatást kaptok határon túli magyarként?",
+    "Mennyire fontos az egyetemválasztásnál a diákélet és a hallgatói közösség?",
+    "Kinek a véleményében bíztok jobban: a volt diákokéban vagy az egyetem hirdetéseiben? Miért?",
+    "Számít-e nektek egy egyetem múltja és rangja? Mit mond el egy egyetemről a hagyománya?",
+    "Mennyire az álláslehetőségek alapján választotok egyetemet? Mit vártok a karriertámogatástól?"
+  ];
   // A 2024-es súlyozott minta: típusarányok és a dimenziók szórása (a dimenziók mintaátlaga 0)
   const REF = { share: [0.1391, 0.2743, 0.2848, 0.3017], sd: [0.7627, 0.7215, 0.8145, 0.6324, 0.7675, 0.768, 0.7789, 0.7129, 0.6968, 0.6753, 0.7698] };
 
@@ -235,6 +280,28 @@ footer { padding-block: 0 40px; }
       <circle class="core" cx="${cx}" cy="${cy}" r="${rin - 4}"/>${labels}</svg>`;
   }
 
+  // ---------- Pontdiagram: minden diák egy pont a 11 dimenzión ----------
+  function stripSvg(people, mean, hi) {
+    const nw = narrow(), W = nw ? 360 : 700, labW = nw ? 0 : 160, rowH = nw ? 46 : 32, top = 8, bot = 30, L = 2;
+    const H = top + rowH * 11 + bot, x0 = labW + 10, x1 = W - 10;
+    const sx = v => x0 + (Math.max(-L, Math.min(L, v)) + L) / (2 * L) * (x1 - x0);
+    let s = `<line class="zero" x1="${sx(0)}" y1="${top}" x2="${sx(0)}" y2="${top + rowH * 11}"/>`;
+    DOMAINS.forEach((name, k) => {
+      const yc = top + rowH * k + (nw ? 30 : rowH / 2);
+      s += nw ? `<text class="lab${hi.includes(k) ? " hi" : ""}" x="${x0}" y="${yc - 13}">${esc(name)}</text>`
+              : `<text class="lab${hi.includes(k) ? " hi" : ""}" x="${labW}" y="${yc + 4}" text-anchor="end">${esc(name)}</text>`;
+      s += `<line class="base" x1="${x0}" y1="${yc}" x2="${x1}" y2="${yc}"/>`;
+      people.forEach((p, i) => {
+        const jit = ((i * 37) % 11 - 5) / 5 * (nw ? 4 : 6);
+        s += `<circle class="dot c${p.best}" cx="${sx(p.dim[k]).toFixed(1)}" cy="${(yc + jit).toFixed(1)}" r="3.6"/>`;
+      });
+      s += `<rect class="mean" x="${(sx(mean[k]) - 1.75).toFixed(1)}" y="${yc - 10}" width="3.5" height="20" rx="1"/>`;
+    });
+    const yb = top + rowH * 11 + 18;
+    s += `<text class="cap" x="${x0}" y="${yb}">← kevésbé fontos</text><text class="cap" x="${sx(0)}" y="${yb}" text-anchor="middle">2024-es átlag</text><text class="cap" x="${x1}" y="${yb}" text-anchor="end">fontosabb →</text>`;
+    return `<svg class="strip" viewBox="0 0 ${W} ${H}" role="img" aria-label="A csoport tagjai a 11 dimenzión">${s}</svg>`;
+  }
+
   // ---------- Eredmény ----------
   function renderResults(rows) {
     const people = rows.map(r => classify(r.v)), n = people.length;
@@ -259,6 +326,17 @@ footer { padding-block: 0 40px; }
     downs.forEach(k => f.push(`<b>${esc(DOMAINS[k])}</b>: a csoportnak ${word(eff[k])} kevésbé fontos, mint a 2024-es átlag.`));
     if (!ups.length && !downs.length) f.push("A csoport átlagos profilja közel áll a 2024-es mintához.");
     if (divided.length) f.push(`${divided.map(k => `<b>${esc(DOMAINS[k])}</b>`).join(" és ")}: ${divided.length > 1 ? "ezekben" : "ebben"} a legmegosztottabb a csoport. Jó téma lehet egy közös beszélgetéshez.`);
+    // Kinek mi a legfontosabb: a diák saját legerősebb dimenziója
+    const topCnt = DOMAINS.map(() => 0);
+    people.forEach(pp => { topCnt[pp.dim.indexOf(Math.max(...pp.dim))]++; });
+    const topOrd = DOMAINS.map((_, k) => k).filter(k => topCnt[k] > 0).sort((a, b) => topCnt[b] - topCnt[a]);
+    const maxTop = Math.max(...topCnt);
+    // Eltérés a 2024-es mintától, sorba rendezve
+    const effOrd = DOMAINS.map((_, k) => k).sort((a, b) => eff[b] - eff[a]);
+    const EL = 1.0, half = v => Math.min(Math.abs(v), EL) / EL * 50;
+    // Beszélgetésindító kérdések: előbb a megosztó, aztán a leginkább eltérő dimenziók
+    const talkDims = [...new Set([...divided, ...[...DOMAINS.keys()].sort((a, b) => Math.abs(eff[b]) - Math.abs(eff[a]))])].slice(0, 3);
+    const why = k => divided.includes(k) ? "ebben a legmegosztottabb a csoport" : eff[k] > 0 ? "a csoportnak fontosabb, mint a 2024-es átlag" : "a csoportnak kevésbé fontos, mint a 2024-es átlag";
     $("dash").innerHTML = `
       <div class="sheet find">
         <h3>Mi jött ki?</h3>
@@ -267,8 +345,8 @@ footer { padding-block: 0 40px; }
       </div>
       <div class="sheet">
         <h3>A típusok megoszlása</h3>
-        <div style="display:grid;gap:12px">${GROUPS.map(([nm, col], k) => `
-          <div class="trow"><span>${nm}</span>
+        <div style="display:grid;gap:12px">${GROUPS.map(([nm, col, tg], k) => `
+          <div class="trow"><span class="tname">${nm}<small>${GROUPS[k][2]}</small></span>
             <div class="ttrack"><div class="tfill" style="width:${share[k] * 100}%;background:${col}"></div><div class="tref" style="left:${REF.share[k] * 100}%"></div></div>
             <span class="tv"><b>${pct(share[k])}</b> · minta: ${pct(REF.share[k])}</span></div>`).join("")}
         </div>
@@ -279,6 +357,34 @@ footer { padding-block: 0 40px; }
         ${flowerSvg(mean)}
         <div class="legend"><span><i class="lg-petal"></i>A csoport átlaga</span><span><i class="lg-ring"></i>A 2024-es minta átlaga</span></div>
         <p class="method">Ami a szaggatott kör fölé nyúlik, az a csoportnak fontosabb, mint a 2024-es minta átlagos kitöltőjének.</p>
+      </div>
+      <div class="sheet">
+        <h3>Miben tér el a csoport a 2024-es mintától?</h3>
+        <div style="display:grid;gap:9px">${effOrd.map(k => `
+          <div class="drow"><span>${esc(DOMAINS[k])}</span>
+            <div class="dtrack"><div class="dbar ${eff[k] >= 0 ? "up" : "down"}" style="${eff[k] >= 0 ? `left:50%` : `right:50%`};width:${half(eff[k]).toFixed(1)}%"></div></div></div>`).join("")}
+          <div class="dcap"><div></div><div><span>← kevésbé fontos</span><span>2024-es átlag</span><span>fontosabb →</span></div></div>
+        </div>
+        <p class="method">A sáv hossza az eltérés nagysága a 2024-es minta szórásához mérve. A rövid sávok a véletlen ingadozás körébe esnek, főleg kis csoportnál.</p>
+      </div>
+      <div class="sheet">
+        <h3>Kinek mi a legfontosabb?</h3>
+        <div style="display:grid;gap:9px">${topOrd.map(k => `
+          <div class="trow2"><span>${esc(DOMAINS[k])}</span>
+            <div><div class="fill2" style="width:${(topCnt[k] / maxTop * 100).toFixed(1)}%"></div></div>
+            <span class="v">${topCnt[k]} fő</span></div>`).join("")}
+        </div>
+        <p class="method">Minden diáknál azt a szempontot számoltuk, amely a saját profiljában a legerősebb.</p>
+      </div>
+      <div class="sheet">
+        <h3>A csoport tagjai a 11 dimenzión</h3>
+        ${stripSvg(people, mean, [...ups, ...downs, ...divided])}
+        <div class="legend">${GROUPS.map(([nm, col]) => `<span><i class="lg-dot" style="background:${col}"></i>${nm}</span>`).join("")}<span><i class="lg-mean"></i>A csoport átlaga</span></div>
+        <p class="method">Minden pont egy diák, színe a típusa. Ahol a pontok szétszóródnak, ott megosztott a csoport, ahol összetömörülnek, ott egységes.</p>
+      </div>
+      <div class="sheet talk">
+        <h3>Kérdések a közös beszélgetéshez</h3>
+        <ol>${talkDims.map(k => `<li>${esc(TALK[k])}<span>${esc(DOMAINS[k])}: ${why(k)}</span></li>`).join("")}</ol>
       </div>`;
   }
 
