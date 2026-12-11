@@ -15,7 +15,7 @@
 :root {
   --bg: #f5f6f4; --paper: #ffffff; --ink: #16191d; --ink-2: #4f5560; --muted: #8a909a;
   --line: #dfe2e0; --track: #eceeec; --accent: #1f5c8f; --accent-ink: #ffffff; --warn: #b4441c;
-  --g1: #2a78d6; --g2: #e34948; --g3: #1baf7a; --g4: #d99400;
+  --g1: #3a3f9a; --g2: #1f7a4d; --g3: #c2185b; --g4: #d98e00;
   --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
   --font-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
 }
@@ -23,13 +23,13 @@
   :root:not([data-theme="light"]) {
     --bg: #121417; --paper: #1a1d21; --ink: #eceef0; --ink-2: #b3b8c0; --muted: #868c95;
     --line: #2c3036; --track: #262a30; --accent: #6fa8dc; --accent-ink: #0e1114; --warn: #f08a62;
-    --g1: #5b9cf0; --g2: #f0716f; --g3: #3cc994; --g4: #f0b43a; color-scheme: dark;
+    --g1: #8f95f0; --g2: #3cc98a; --g3: #f0679b; --g4: #f0b43a; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #121417; --paper: #1a1d21; --ink: #eceef0; --ink-2: #b3b8c0; --muted: #868c95;
   --line: #2c3036; --track: #262a30; --accent: #6fa8dc; --accent-ink: #0e1114; --warn: #f08a62;
-  --g1: #5b9cf0; --g2: #f0716f; --g3: #3cc994; --g4: #f0b43a; color-scheme: dark;
+  --g1: #8f95f0; --g2: #3cc98a; --g3: #f0679b; --g4: #f0b43a; color-scheme: dark;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -70,8 +70,8 @@ main { display: grid; gap: 20px; padding-bottom: 48px; }
 .stages b { color: var(--ink); font-family: var(--font-display); }
 .find ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
 .find li { font-size: 15px; }
-.trow { display: grid; grid-template-columns: 120px minmax(0, 1fr) 124px; gap: 12px; align-items: center; font-size: 14px; }
-@media (max-width: 520px) { .trow { grid-template-columns: 100px minmax(0, 1fr); } .trow .tv { grid-column: 2; margin-top: -6px; } }
+.trow { display: grid; grid-template-columns: 230px minmax(0, 1fr) 124px; gap: 12px; align-items: center; font-size: 14px; }
+@media (max-width: 600px) { .trow { grid-template-columns: minmax(0, 1fr) 118px; gap: 6px 12px; } .trow .tname { grid-column: 1 / -1; } }
 .ttrack { position: relative; height: 16px; background: var(--track); border-radius: 4px; }
 .tfill { height: 100%; border-radius: 4px; }
 .tref { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--ink); }
@@ -93,7 +93,9 @@ main { display: grid; gap: 20px; padding-bottom: 48px; }
 .flower .dlab.top { fill: var(--ink); font-weight: 600; }
 .lg-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
 .lg-mean { width: 3px; height: 14px; background: var(--ink); }
-.tname { display: grid; gap: 1px; min-width: 0; }
+.tname { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.tname > span { display: grid; gap: 1px; min-width: 0; }
+.tname img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: color-mix(in srgb, var(--gc) 16%, transparent); flex: none; }
 .tname small { font-size: 11.5px; color: var(--muted); line-height: 1.3; }
 .drow { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 12px; align-items: center; font-size: 14px; }
 @media (max-width: 520px) { .drow { grid-template-columns: 1fr; gap: 3px; } }
@@ -175,7 +177,7 @@ footer { padding-block: 0 40px; }
   // ===== Beállítások =====
   // Ugyanaz az Apps Script webalkalmazás URL (…/exec), mint az index.html-ben. Üresen: bemutató mód.
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzVieMpcAmVEfF6lWW2pcj4hWoZ8wQ20_WsbySRb9GXACoLlhUy08mH-HlPwHIGCES2/exec";
-  const MIN_N = 5;          // ennyi kitöltés alatt nem mutatunk összesítést
+  const MIN_N = 2;          // ennyi kitöltés alatt nem mutatunk összesítést
   const POLL_MS = 15000;    // ilyen gyakran frissül magától az eredmény
   // =======================
 
@@ -186,6 +188,7 @@ footer { padding-block: 0 40px; }
   const C3 = [[3,3,0,2,2,-1,-1,-3,1,2,-3,-3,-3,-3,-3,0,1,1,3,-1,3,3],[0,0,2,-1,-1,-1,0,2,2,2,2,2,3,3,3,1,-2,1,-1,-1,-3,-3],
               [0,0,2,-2,2,1,0,3,0,-1,0,-2,-2,3,2,0,-3,2,-1,0,-2,-2],[2,1,3,3,2,0,0,-1,-1,1,-1,1,-1,-1,1,1,3,0,2,3,3,3]];
   const CENTRES = C3.map(r => r.map(v => v / 3));
+  const IMGS = ["img/akademikusok-arc.webp", "img/lazadok-arc.webp", "img/kalandvagyok-arc.webp", "img/nagyravagyok-arc.webp"];
   const GROUPS = [["Akadémikusok", "var(--g1)", "gyakorlatias tudás, technológia, karrier"], ["Lázadók", "var(--g2)", "közösség, felelősség, sokszínűség"],
                   ["Kalandvágyók", "var(--g3)", "egyetemi város, külföld, élmények"], ["Nagyravágyók", "var(--g4)", "rang, hagyomány, elismert oktatók"]];
   // Beszélgetésindító kérdések az osztálynak, dimenziónként
@@ -310,7 +313,7 @@ footer { padding-block: 0 40px; }
     $("nCount").textContent = n;
     $("nText").textContent = "kitöltötte a tesztet";
     if (n < MIN_N) {
-      $("resHint").textContent = `Az eredmény ${MIN_N} teszt-kitöltés után jelenik meg itt, és magától frissül, ahogy a diákok végeznek.`;
+      $("resHint").textContent = "Itt jelenik meg a csoport eredménye, és magától frissül, ahogy a diákok végeznek.";
       $("dash").innerHTML = ""; return;
     }
     $("resHint").textContent = (DEMO ? "Bemutató, kitalált kitöltésekkel." : "Az oldal magától frissül, ahogy újabb diákok végeznek.") + (n < 15 ? " Kis csoportnál egy-két diák is sokat változtathat a képen, ezért az eltéréseket óvatosan érdemes értelmezni." : "");
@@ -343,7 +346,7 @@ footer { padding-block: 0 40px; }
       <div class="sheet">
         <h3>A típusok megoszlása</h3>
         <div style="display:grid;gap:12px">${GROUPS.map(([nm, col, tg], k) => `
-          <div class="trow"><span class="tname">${nm}<small>${GROUPS[k][2]}</small></span>
+          <div class="trow"><span class="tname"><img src="${IMGS[k]}" alt="" width="44" height="44" style="--gc:${col}"><span>${nm}<small>${GROUPS[k][2]}</small></span></span>
             <div class="ttrack"><div class="tfill" style="width:${share[k] * 100}%;background:${col}"></div><div class="tref" style="left:${REF.share[k] * 100}%"></div></div>
             <span class="tv"><b>${pct(share[k])}</b> · minta: ${pct(REF.share[k])}</span></div>`).join("")}
         </div>

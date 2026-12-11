@@ -25,7 +25,7 @@
   --accent: #1f5c8f;
   --accent-ink: #ffffff;
   --warn: #b4441c;
-  --g1: #2a78d6; --g2: #e34948; --g3: #1baf7a; --g4: #d99400;
+  --g1: #3a3f9a; --g2: #1f7a4d; --g3: #c2185b; --g4: #d98e00;
   --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
   --font-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
 }
@@ -33,13 +33,13 @@
   :root:not([data-theme="light"]) {
     --bg: #121417; --paper: #1a1d21; --ink: #eceef0; --ink-2: #b3b8c0; --muted: #868c95;
     --line: #2c3036; --track: #262a30; --accent: #6fa8dc; --accent-ink: #0e1114; --warn: #f08a62;
-    --g1: #5b9cf0; --g2: #f0716f; --g3: #3cc994; --g4: #f0b43a; color-scheme: dark;
+    --g1: #8f95f0; --g2: #3cc98a; --g3: #f0679b; --g4: #f0b43a; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #121417; --paper: #1a1d21; --ink: #eceef0; --ink-2: #b3b8c0; --muted: #868c95;
   --line: #2c3036; --track: #262a30; --accent: #6fa8dc; --accent-ink: #0e1114; --warn: #f08a62;
-  --g1: #5b9cf0; --g2: #f0716f; --g3: #3cc994; --g4: #f0b43a; color-scheme: dark;
+  --g1: #8f95f0; --g2: #3cc98a; --g3: #f0679b; --g4: #f0b43a; color-scheme: dark;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -99,7 +99,10 @@ legend .n { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 
 .cols ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; color: var(--ink-2); }
 
 .sim { display: grid; gap: 8px; }
-.simrow { display: grid; grid-template-columns: 120px 1fr 44px; align-items: center; gap: 10px; font-size: 14px; }
+.simrow { display: grid; grid-template-columns: 170px 1fr 44px; align-items: center; gap: 10px; font-size: 14px; }
+.simrow .who { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.simrow .who img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: color-mix(in srgb, var(--gc) 16%, transparent); flex: none; }
+@media (max-width: 480px) { .simrow { grid-template-columns: 150px 1fr 40px; } }
 .simrow .track { height: 10px; background: var(--track); border-radius: 5px; overflow: hidden; }
 .simrow .fill { height: 100%; border-radius: 5px; }
 .simrow .val { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: 13px; }
@@ -205,7 +208,12 @@ footer { padding-block: 0 40px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 
 .screen[hidden] { display: none !important; }
-.res-head { padding-block: 36px 8px; display: grid; gap: 8px; }
+.res-head { padding-block: 28px 8px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 8px 24px; align-items: center; }
+.res-text { display: grid; gap: 8px; align-content: center; }
+.res-art { margin: 0; position: relative; display: grid; place-items: end center; }
+.res-art::before { content: ""; position: absolute; inset: 12% 0 0; border-radius: 50% 50% 16px 16px; background: var(--gc); opacity: .12; }
+.res-art img { position: relative; width: 100%; height: auto; max-height: 360px; object-fit: contain; }
+@media (max-width: 640px) { .res-head { grid-template-columns: 1fr; } .res-art { order: -1; max-width: 240px; justify-self: center; } }
 .res-head h1 { font-size: clamp(32px, 7vw, 52px); font-weight: 700; color: var(--gc); letter-spacing: -.01em; }
 .res-head .tag { font-size: 16px; color: var(--ink-2); }
 .mapwrap { display: grid; gap: 10px; }
@@ -274,7 +282,6 @@ footer { padding-block: 0 40px; }
   <div class="wrap">
     <div class="progress" aria-hidden="true"><i id="prog"></i></div>
     <div class="count" id="count">0 / 22 kérdés</div>
-    <button type="button" class="linkbtn" id="sampleBtn">Kitöltés mintaválaszokkal</button>
   </div>
 </div>
 
@@ -363,16 +370,16 @@ footer { padding-block: 0 40px; }
                [-0.277,-0.173,0.06,0.338,0.067,-0.111,0.127,-0.489,-0.472,-0.171,-0.187,0.177,-0.047,-0.344,0.064,0.099,0.505,-0.277,0.216,0.378,0.294,0.155]];
 
   const GROUPS = [
-    { name: "Akadémikus", plural: "Akadémikusok", color: "var(--g1)",
+    { name: "Akadémikus", img: "img/akademikusok.webp", plural: "Akadémikusok", color: "var(--g1)",
       tag: "Gyakorlatias tudás, technológia, karrier",
       text: "Olyan egyetemet keresel, ahol a képzés elméletileg megalapozott, mégis gyakorlatias, és az egész személyiséget fejleszti. Fontos számodra az intézmény múltja, az oktatók szakmai rangja és a korszerű technológia, és az is, hogy az egyetem vállalati partnerekkel és karrierirodával segítse a pályakezdést. A diákélet, a szórakozási lehetőségek és a társadalmi szerepvállalás kevésbé szempont nálad." },
-    { name: "Lázadó", plural: "Lázadók", color: "var(--g2)",
+    { name: "Lázadó", img: "img/lazadok.webp", plural: "Lázadók", color: "var(--g2)",
       tag: "Közösség, felelősség, sokszínűség",
       text: "Számodra az egyetem közösség és felelősség. Fontos, hogy legyen környezettudatos, segítse a helyi közösséget, támogassa a kisebbségeket, és adjon teret az önkifejezésnek. Számít a diákszervezet és a közvetlen tanár–diák kapcsolat, és nyitott vagy az új technológiákra. A karrierígéretek, a híres végzettek és az intézményi presztízs kevésbé győznek meg." },
-    { name: "Kalandvágyó", plural: "Kalandvágyók", color: "var(--g3)",
+    { name: "Kalandvágyó", img: "img/kalandvagyok.webp", plural: "Kalandvágyók", color: "var(--g3)",
       tag: "Egyetemi város, külföld, élmények",
       text: "Az egyetem nálad élmény és lehetőség. Pezsgő egyetemi várost keresel sok kulturális és szabadidős programmal, szívesen mennél Erasmusra vagy más külföldi programra, és fontos, hogy legyen helye az önkifejezésnek. A volt diákok véleményének jobban hiszel, mint a reklámnak. A hagyomány, a híres végzettek és a karrierígéretek kevésbé számítanak." },
-    { name: "Nagyravágyó", plural: "Nagyravágyók", color: "var(--g4)",
+    { name: "Nagyravágyó", img: "img/nagyravagyok.webp", plural: "Nagyravágyók", color: "var(--g4)",
       tag: "Rang, hagyomány, elismert oktatók",
       text: "Az intézmény rangja és hagyománya meghatározó számodra. Vonzanak az elismert oktatók, a híres végzettek és az egyetem múltja, és szívesen viselnéd az egyetem logóját is. Fontos a közvetlen tanár–diák kapcsolat, a vállalati kapcsolatok és a karriertámogatás. Az egyetemi város kínálta élmények és a technológiai újdonságok kevésbé döntenek nálad." }
   ];
@@ -707,8 +714,6 @@ footer { padding-block: 0 40px; }
       <circle class="guide" cx="${cx}" cy="${cy}" r="${R}"/>
       ${petals}
       <circle class="ring" cx="${cx}" cy="${cy}" r="${rmid.toFixed(1)}"/>
-      <polygon class="gline" points="${gpts.join(" ")}"/>
-      ${gpts.map(p => { const [x, y] = p.split(","); return `<circle class="gpt" cx="${x}" cy="${y}" r="3"/>`; }).join("")}
       <circle class="core" cx="${cx}" cy="${cy}" r="${rin - 4}"/>
       ${labels}
     </svg>`;
@@ -739,14 +744,17 @@ footer { padding-block: 0 40px; }
       .map(i => `<option value="${i}">${esc(UNIS[i].n)} (${esc(UNIS[i].c)})</option>`).join("");
     $("result").innerHTML = `
       <div class="res-head" style="--gc:${g.color}">
-        <div class="eyebrow">Az értékelésed${isSample ? " · mintaválaszok alapján" : ""}</div>
-        <h1>${g.name} vagy</h1>
-        <div class="tag">${g.tag}</div>
+        <div class="res-text">
+          <div class="eyebrow">Az értékelésed</div>
+          <h1>${g.name} vagy</h1>
+          <div class="tag">${g.tag}</div>
+        </div>
+        <figure class="res-art"><img src="${g.img}" alt="${esc(g.plural)}: három fiatal a típus jellegzetes öltözetében" width="640" height="800"></figure>
       </div>
       <div class="sheet flowerwrap" style="--gc:${g.color}">
         <h3>A profilod a 11 dimenzión</h3>
         ${flowerSvg(dim, dimG)}
-        <div class="legend"><span><i class="lg-petal"></i>A te profilod</span><span><i class="lg-line"></i>A ${esc(g.plural.toLowerCase())} átlaga a 2024-es kutatásban</span><span><i class="lg-ring"></i>Átlagos fontosság</span></div>
+        <div class="legend"><span><i class="lg-petal"></i>A te profilod</span><span><i class="lg-ring"></i>Átlagos fontosság</span></div>
         <p class="method">Minden szirom egy dimenzió: a hozzá tartozó két állításra adott válaszod átlaga, a saját átlagodhoz viszonyítva. Minél hosszabb a szirom, annál fontosabb neked ez a szempont a többihez képest. A szaggatott kör az átlagos szintet jelzi, ami alatta marad, az kevésbé számít.</p>
       </div>
       <div class="sheet">
@@ -781,7 +789,7 @@ footer { padding-block: 0 40px; }
       </div>
       <div class="sheet">
         <h3>Mennyire állsz közel a négy típushoz?</h3>
-        <div class="sim">${sim.map(s => `<div class="simrow${s.k === r.best ? " on" : ""}"><span>${GROUPS[s.k].plural}</span>
+        <div class="sim">${sim.map(s => `<div class="simrow${s.k === r.best ? " on" : ""}"><span class="who"><img src="${GROUPS[s.k].img.replace(".webp", "-arc.webp")}" alt="" width="40" height="40" style="--gc:${GROUPS[s.k].color}">${GROUPS[s.k].plural}</span>
           <div class="track"><div class="fill" style="width:${s.pct}%;background:${GROUPS[s.k].color}"></div></div>
           <span class="val">${s.pct}%</span></div>`).join("")}</div>
         <p class="method">A legközelebbi típus 100%, a legtávolabbi 0%. A másik két típus sávja azt mutatja, hol helyezkedik el a profilod a kettő között: minél hosszabb, annál közelebb állsz hozzá.</p>
@@ -832,11 +840,6 @@ footer { padding-block: 0 40px; }
     render(a);
   });
 
-  const SAMPLE = [4, 4, 3, 2, 4, 4, 1, 4, 3, 4, 3, 2, 3, 4, 3, 3, 2, 4, 2, 3, 3, 3];
-  $("sampleBtn").addEventListener("click", () => {
-    SAMPLE.forEach((v, i) => { $(`i${i}v${v}`).checked = true; });
-    isSample = true; update(); render(SAMPLE);
-  });
 
   window.__classify = classify;
   update();
