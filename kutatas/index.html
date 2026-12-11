@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kutatás – Milyen felvételiző vagy?</title>
-<meta name="claude:search" content="Háromlépéses kutatási kérdőív diákoknak: rövid kérdések a teszt előtt, maga a felvételizőtípus-teszt, majd záró kérdések. A kitöltés bármikor megszakítható, és ugyanazzal a QR-kóddal vagy egy rövid kitöltőkóddal folytatható. Pre-post kérdőív lépésjelzővel.">
+<title>Egyetemválasztási kutatás</title>
+<meta name="claude:search" content="Háromlépéses kutatási kérdőív diákoknak: rövid kérdések egy egyetemválasztási teszt előtt, a teszt kitöltése, majd záró kérdések. A kitöltés bármikor megszakítható, és ugyanazzal a QR-kóddal vagy egy rövid kitöltőkóddal folytatható. Előtte–utána (pre-post) kérdőív lépésjelzővel.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -43,6 +43,7 @@ main { display: grid; gap: 18px; padding-bottom: 48px; }
 .err { color: var(--warn); font-size: 14px; }
 .btn { font-family: var(--font-display); font-weight: 600; font-size: 16px; border: 0; border-radius: 8px; padding: 13px 22px; background: var(--accent); color: var(--accent-ink); cursor: pointer; justify-self: start; text-decoration: none; display: inline-block; }
 .btn:disabled { opacity: .5; cursor: default; }
+.btn.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
 .linkbtn { background: none; border: 0; color: var(--accent); font: inherit; font-size: 14px; cursor: pointer; padding: 4px 2px; text-decoration: underline; text-underline-offset: 3px; justify-self: start; }
 .btn:focus-visible, .linkbtn:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
@@ -100,7 +101,7 @@ footer { padding-block: 0 40px; }
 </head>
 <body>
 <header class="top wrap">
-  <div class="eyebrow">Milyen felvételiző vagy? · kutatás</div>
+  <div class="eyebrow">Egyetemválasztási kutatás</div>
   <h1 id="title">Egyetemválasztási kutatás</h1>
   <div class="steps" aria-label="A kutatás lépései">
     <div class="step" id="st1"><i></i>1. Rövid kérdések</div>
@@ -114,14 +115,14 @@ footer { padding-block: 0 40px; }
   <!-- 1. Kitöltés előtti kérdőív -->
   <section id="scPre" hidden style="display:grid;gap:18px">
     <div class="sheet">
-      <p class="lead">A kutatás három részből áll: most három rövid kérdés jön, utána a teszt (kb. 4 perc), a végén négy záró kérdés. Bármikor bezárhatod az oldalt: ha újra beolvasod ugyanazt a QR-kódot, ott folytathatod, ahol abbahagytad.</p>
+      <p class="lead">A kutatás három részből áll: most három rövid kérdés jön, utána kitöltöd a <i>Milyen felvételiző vagy?</i> tesztet (kb. 4 perc), a végén pedig négy záró kérdés vár. Bármikor bezárhatod az oldalt: ha újra beolvasod ugyanazt a QR-kódot, ott folytathatod, ahol abbahagytad.</p>
       <div class="consent">
         <details>
           <summary>Tájékoztató az adatkezelésről</summary>
           <div class="consent-body">
-            <p>A kérdőív a <i>Milyen felvételiző vagy?</i> kutatás része. A kitöltés önkéntes, bármikor abbahagyhatod.</p>
-            <p>Névtelenül rögzítjük a kérdésekre adott válaszaidat, a teszt eredményét, a kitöltés idejét és, ha osztályoddal vagy csoportoddal töltöd ki, a csoport kódját. Hogy a három részt össze tudjuk kapcsolni, a böngésződ megjegyez egy véletlen azonosítót, és kapsz egy rövid kitöltőkódot. Nevet, e-mail-címet vagy más olyan adatot, amely alapján azonosítani lehetne téged, nem kérünk és nem tárolunk.</p>
-            <p>A csoport oktatója a csoport összesített eredményét látja, név nélkül. Az adatokat kizárólag tudományos kutatásra és oktatási célra használjuk, harmadik félnek nem adjuk át, és csak összesítve, név nélkül tesszük közzé. Mivel a válaszok névtelenek, utólag nem tudjuk őket egyenként visszakeresni és törölni.</p>
+            <p>A kérdőív egy egyetemválasztási kutatás része. A kitöltés önkéntes, bármikor abbahagyhatod.</p>
+            <p>Névtelenül rögzítjük a kezdő és a záró kérdésekre adott válaszaidat és a kitöltés idejét. Hogy a kettőt össze tudjuk kapcsolni, a böngésződ megjegyez egy véletlen azonosítót, és kapsz egy rövid kitöltőkódot. Nevet, e-mail-címet vagy más olyan adatot, amely alapján azonosítani lehetne téged, nem kérünk és nem tárolunk.</p>
+            <p>Az adatokat kizárólag tudományos kutatásra és oktatási célra használjuk, harmadik félnek nem adjuk át, és csak összesítve, név nélkül tesszük közzé. Mivel a válaszok névtelenek, utólag nem tudjuk őket egyenként visszakeresni és törölni.</p>
             <p>Ha még nem töltötted be a 16. életévedet, csak akkor vegyél részt, ha a szüleid is beleegyeztek.</p>
             <p id="contactLine"></p>
           </div>
@@ -144,16 +145,18 @@ footer { padding-block: 0 40px; }
   <!-- 2. A teszt következik -->
   <section class="sheet" id="scTest" hidden>
     <h2 id="testTitle">Kész az első rész!</h2>
-    <p class="lead">Most következik a teszt: 22 állítás, kb. 4 perc. Ha most nem érsz rá, bezárhatod az oldalt, és később ugyanezzel a QR-kóddal folytathatod.</p>
+    <p class="lead">Most töltsd ki a <i>Milyen felvételiző vagy?</i> tesztet (22 állítás, kb. 4 perc). Ha végeztél, gyere vissza ide, vagy olvasd be újra ugyanazt a QR-kódot, és jönnek a záró kérdések.</p>
     <div class="codebox"><span class="muted">A kitöltőkódod</span><span class="code" id="code1"></span><span class="muted">Írd fel vagy fotózd le. Akkor kell, ha másik telefonról vagy böngészőből folytatnád.</span></div>
-    <a class="btn" id="toTest" href="index.html">Kezdem a tesztet</a>
+    <a class="btn" id="toTest" href="#" target="_blank" rel="noopener">Megnyitom a tesztet</a>
+    <button type="button" class="btn secondary" id="testDoneBtn">Kitöltöttem a tesztet, jöhetnek a záró kérdések</button>
+    <div class="err" id="testErr" hidden></div>
   </section>
 
   <!-- 3. Záró kérdőív -->
   <section id="scPost" hidden style="display:grid;gap:18px">
     <div class="sheet">
       <h2>Utolsó lépés: négy záró kérdés</h2>
-      <p class="lead">A teszt eredményét itt bármikor újra megnézheted: <a id="seeRes1" href="index.html">az eredményem</a>.</p>
+      <p class="lead">Már csak ennyi van hátra. Köszönjük, hogy segítesz!</p>
     </div>
     <div id="postForm" style="display:grid;gap:14px"></div>
     <div style="display:grid;gap:10px">
@@ -165,14 +168,13 @@ footer { padding-block: 0 40px; }
   <!-- Kész -->
   <section class="sheet" id="scDone" hidden>
     <h2>Köszönjük, mindhárom részt kitöltötted!</h2>
-    <p class="lead">Az eredményedet itt bármikor újra megnézheted: <a id="seeRes2" href="index.html">az eredményem</a>.</p>
     <div class="codebox"><span class="muted">A kitöltőkódod</span><span class="code" id="code2"></span></div>
   </section>
 
   <button type="button" class="linkbtn" id="resetBtn" hidden>Nem te kezdted el ezen az eszközön? Új kitöltés indítása</button>
 </main>
 
-<footer class="wrap"><p class="foot" id="demoNote" hidden>Bemutató mód: az adatgyűjtés még nincs bekapcsolva, ezért semmi nem kerül rögzítésre.</p></footer>
+<footer class="wrap"><p class="foot" id="demoNote" hidden>Bemutató mód: az adatgyűjtés még nincs bekapcsolva, ezért semmi nem kerül rögzítésre.</p><p class="foot" style="margin-top:6px"><a href="qr.html" style="color:var(--muted)">QR-kód kivetítéshez</a></p></footer>
 
 <script>
 (() => {
@@ -182,6 +184,8 @@ footer { padding-block: 0 40px; }
   // Kapcsolattartó a tájékoztatóban (név, intézmény, e-mail-cím).
   const CONTACT = "[kutató neve, intézménye és e-mail-címe]";
   const APP_VER = "2026-12-pilot";
+  // A teszt címe, ezt nyitja meg a 2. lépés gombja
+  const TEST_URL = "https://deckard2001.github.io/felvetelizo/";
   // =======================
 
   const PRE1 = ["Egyáltalán nem tudom.", "Inkább bizonytalan vagyok.", "Van már néhány ötletem.", "Elég jól tudom.", "Nagyon jól tudom.", "Jelenleg nem tervezek magyarországi egyetemen továbbtanulni."];
@@ -199,7 +203,6 @@ footer { padding-block: 0 40px; }
   const radio = name => { const el = document.querySelector(`input[name="${name}"]:checked`); return el ? +el.value : null; };
   const newId = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "id-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
   const params = new URLSearchParams(location.search);
-  const URL_GROUP = (params.get("csoport") || params.get("c") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
 
   // A résztvevő állapota ezen az eszközön
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; } };
@@ -210,7 +213,6 @@ footer { padding-block: 0 40px; }
     get: q => fetch(SCRIPT_URL + "?" + new URLSearchParams(q)).then(r => r.json()),
     post: b => fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(Object.assign({ ver: APP_VER }, b)) }).then(r => r.json())
   };
-  const testLink = extra => extra ? "index.html#eredmeny" : "index.html#kutatas";
 
   // ---------- kérdések ----------
   let rankOrder = [];
@@ -252,17 +254,16 @@ footer { padding-block: 0 40px; }
     const stage = !P || !P.pre ? 1 : !P.test ? 2 : !P.post ? 3 : 4;
     ["scPre", "scTest", "scPost", "scDone"].forEach((id, i) => { $(id).hidden = i + 1 !== stage; });
     [1, 2, 3].forEach(i => { $("st" + i).className = "step" + (i < stage ? " done" : i === stage ? " now" : ""); });
-    $("title").textContent = ["Egyetemválasztási kutatás", "Jöhet a teszt", "Záró kérdések", "Kész vagy!"][stage - 1];
+    $("title").textContent = ["Kezdő kérdések", "Jöhet a teszt", "Záró kérdések", "Kész vagy!"][stage - 1];
     $("resetBtn").hidden = stage === 1;
-    const g = (P && P.csoport) || URL_GROUP;
-    $("pill").hidden = !g && !(P && P.kod);
-    $("pill").innerHTML = [g ? `Csoport: <b>${esc(g)}</b>` : "", P && P.kod ? `Kitöltőkód: <b>${esc(P.kod)}</b>` : ""].filter(Boolean).join(" · ");
+    $("pill").hidden = !(P && P.kod);
+    $("pill").innerHTML = P && P.kod ? `Kitöltőkód: <b>${esc(P.kod)}</b>` : "";
     if (stage === 2) {
       $("code1").textContent = P.kod || "–";
-      $("testTitle").textContent = P.justPre ? "Kész az első rész!" : "Üdv újra! Következik a teszt.";
-      $("toTest").href = testLink();
+      $("testTitle").textContent = P.justPre ? "Kész az első rész!" : "Üdv újra! Kitöltötted már a tesztet?";
+      $("toTest").href = TEST_URL;
     }
-    if (stage >= 3) { $("seeRes1").href = $("seeRes2").href = testLink("&eredmeny=1"); $("code2").textContent = P.kod || "–"; }
+    if (stage >= 3) $("code2").textContent = P.kod || "–";
     window.scrollTo(0, 0);
   }
 
@@ -277,15 +278,24 @@ footer { padding-block: 0 40px; }
       $("preErr").hidden = false; $(miss[0]).scrollIntoView({ behavior: "smooth", block: "center" }); return;
     }
     $("preErr").hidden = true;
-    const id = newId(), group = URL_GROUP;
-    const done = kod => { P = { id, kod, csoport: group, consent: true, pre: true, test: false, post: false, justPre: true }; save(P); view(); };
+    const id = newId();
+    const done = kod => { P = { id, kod, consent: true, pre: true, test: false, post: false, justPre: true }; save(P); view(); };
     if (!SCRIPT_URL) { done("DEMO1"); return; }
     $("preBtn").disabled = true;
-    api.post({ action: "pre", id, csoport: group, pre }).then(j => {
+    api.post({ action: "pre", id, pre }).then(j => {
       $("preBtn").disabled = false;
       if (!j.ok) throw new Error(j.error || "");
       done(j.kod);
     }).catch(err => { $("preBtn").disabled = false; $("preErr").textContent = (err && err.message) || "A mentés most nem sikerült. Ellenőrizd az internetkapcsolatot, és próbáld újra."; $("preErr").hidden = false; });
+  });
+
+  // ---------- 2. lépés: a teszt kitöltésének jelzése ----------
+  $("testDoneBtn").addEventListener("click", () => {
+    const done = () => { P.test = true; delete P.justPre; save(P); view(); };
+    if (!SCRIPT_URL) { done(); return; }
+    $("testDoneBtn").disabled = true; $("testErr").hidden = true;
+    api.post({ action: "testdone", id: P.id }).then(j => { $("testDoneBtn").disabled = false; if (!j.ok) throw new Error(j.error || ""); done(); })
+      .catch(err => { $("testDoneBtn").disabled = false; $("testErr").textContent = (err && err.message) || "Most nem érjük el a szervert. Próbáld újra."; $("testErr").hidden = false; });
   });
 
   // ---------- 3. lépés mentése ----------
@@ -309,7 +319,7 @@ footer { padding-block: 0 40px; }
     if (!SCRIPT_URL) { $("restoreErr").textContent = "Bemutató módban a kitöltőkód nem használható."; $("restoreErr").hidden = false; return; }
     api.get({ action: "status", kod }).then(j => {
       if (!j.ok) { $("restoreErr").textContent = "Ezt a kitöltőkódot nem találjuk. Ellenőrizd, és próbáld újra."; $("restoreErr").hidden = false; return; }
-      P = { id: j.id, kod: j.kod, csoport: j.csoport, consent: true, pre: j.pre, test: j.test, post: j.post, v: j.v || undefined };
+      P = { id: j.id, kod: j.kod, consent: true, pre: j.pre, test: j.test, post: j.post };
       save(P); view();
     }).catch(() => { $("restoreErr").textContent = "Most nem érjük el a szervert. Próbáld újra."; $("restoreErr").hidden = false; });
   });

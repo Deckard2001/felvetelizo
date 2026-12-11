@@ -148,7 +148,6 @@ footer { padding-block: 0 40px; }
     <h2 id="gName"></h2>
     <div class="qr" id="qrBox" aria-label="QR-kód a kérdőívhez"></div>
     <div class="qrlink" id="qrLink"></div>
-    <p class="muted" style="max-width:52ch">A QR-kód a háromlépéses kutatáshoz vezet: kezdő kérdések, teszt, záró kérdések. A diákok bármikor abbahagyhatják, és ugyanezzel a QR-kóddal ott folytatják, ahol abbahagyták.</p>
     <div class="row">
       <button type="button" class="linkbtn" id="copyLink">Link másolása</button>
       <button type="button" class="linkbtn" id="dlQr">QR-kód letöltése</button>
@@ -159,7 +158,6 @@ footer { padding-block: 0 40px; }
   <section id="scRes" hidden style="display:grid;gap:20px">
     <div class="sheet">
       <div class="counter"><b id="nCount">0</b><span id="nText">kitöltötte a tesztet</span></div>
-      <div class="stages" id="stages"></div>
       <p class="muted" id="resHint"></p>
     </div>
     <div id="dash" style="display:grid;gap:20px"></div>
@@ -311,7 +309,6 @@ footer { padding-block: 0 40px; }
     const people = rows.map(r => classify(r.v)), n = people.length;
     $("nCount").textContent = n;
     $("nText").textContent = "kitöltötte a tesztet";
-    if (st) $("stages").innerHTML = `<span><b>${st.pre}</b> kitöltötte a kezdő kérdéseket</span><span><b>${st.test}</b> a tesztet</span><span><b>${st.post}</b> a záró kérdéseket</span>`;
     if (n < MIN_N) {
       $("resHint").textContent = `Az eredmény ${MIN_N} teszt-kitöltés után jelenik meg itt, és magától frissül, ahogy a diákok végeznek.`;
       $("dash").innerHTML = ""; return;
@@ -390,14 +387,14 @@ footer { padding-block: 0 40px; }
 
   function refresh() {
     if (!current) return;
-    if (DEMO) { renderResults(current.rows, { pre: 27, test: current.rows.length, post: 19 }); return; }
+    if (DEMO) { renderResults(current.rows); return; }
     fetch(SCRIPT_URL + "?" + new URLSearchParams({ action: "group", csoport: current.code, kulcs: current.key }))
-      .then(r => r.json()).then(j => { if (j.ok) renderResults(j.rows || [], j.stages); }).catch(() => {});
+      .then(r => r.json()).then(j => { if (j.ok) renderResults(j.rows || []); }).catch(() => {});
   }
 
   function openGroup(g) {
     current = g;
-    const link = `${studentBase}kutatas.html?csoport=${g.code}`;
+    const link = `${studentBase}?csoport=${g.code}`;
     $("pageTitle").textContent = "Olvassátok be a QR-kódot";
     $("gName").textContent = g.nev;
     $("qrBox").innerHTML = qrSvg(link);

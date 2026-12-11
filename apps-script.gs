@@ -8,26 +8,31 @@
  *       Végrehajtás mint: Én
  *       Hozzáférés: Bárki
  *     → Telepítés. Engedélyezd a hozzáférést a saját fiókoddal.
- *  4. Másold ki a kapott webalkalmazás-URL-t (…/exec végű), és írd be a kutatas.html,
- *     az index.html és az oktato.html elején a SCRIPT_URL = "" idézőjelei közé.
+ *  4. Másold ki a kapott webalkalmazás-URL-t (…/exec végű), és írd be az index.html, az oktato.html
+ *     és a kutatas/index.html elején a SCRIPT_URL = "" idézőjelei közé.
  *
- * A szkript két munkalapot hoz létre magától: „valaszok” és „csoportok”.
- * A „valaszok” lapon egy sor egy résztvevő: ugyanabba a sorba kerül a kitöltés előtti kérdőív,
- * a teszt és a kitöltés utáni kérdőív, a résztvevő azonosítója alapján.
+ * A szkript három munkalapot hoz létre magától:
+ *  – „valaszok”: a teszt kitöltései (egy sor egy kitöltés),
+ *  – „csoportok”: az oktatói felületen létrehozott csoportok,
+ *  – „kutatas”: a kitöltés előtti és utáni kérdőív; egy sor egy résztvevő, a két kérdőív
+ *    a résztvevő azonosítója alapján ugyanabba a sorba kerül.
  * Név, e-mail-cím vagy IP-cím nem kerül rögzítésre.
  */
 
 const SHEET_VALASZ = "valaszok";
 const SHEET_CSOPORT = "csoportok";
+const SHEET_KUTATAS = "kutatas";
 const ITEMS = 22;
 const TIPUSOK = ["Akadémikus", "Lázadó", "Kalandvágyó", "Nagyravágyó"];
 const KOD_ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // nincs benne O/0, I/1
 const ELO3 = ["elo3_megfogalmazas", "elo3_uj_otletek", "elo3_szukites", "elo3_magyarazat", "elo3_osszehasonlitas"];
 const V = Array.from({ length: ITEMS }, (_, i) => "v" + (i + 1));
-const COLS = ["resztvevo_id", "kitoltokod", "csoport", "letrehozva",
-  "elo_idopont", "elo1_tudas", "elo2_hasznalna"].concat(ELO3,
-  ["teszt_idopont"], V, ["tipus", "tipus_nev",
-  "uto_idopont", "uto1_csillag", "uto2_fizetne", "uto3_igeny", "uto4_megjegyzes", "verzio"]);
+// A teszt oszlopai („valaszok”)
+const COLS_T = ["resztvevo_id", "csoport", "teszt_idopont"].concat(V, ["tipus", "tipus_nev", "verzio"]);
+// Az előtte–utána kérdőív oszlopai („kutatas”)
+const COLS_K = ["resztvevo_id", "kitoltokod", "letrehozva", "elo_idopont", "elo1_tudas", "elo2_hasznalna"].concat(ELO3,
+  ["teszt_kesz_jelezve", "uto_idopont", "uto1_csillag", "uto2_fizetne", "uto3_igeny", "uto4_megjegyzes", "verzio"]);
+const HEADS = { valaszok: COLS_T, kutatas: COLS_K, csoportok: ["csoport", "nev", "kulcs_hash", "letrehozva"] };
 
 // ---------- segédfüggvények ----------
 function json_(obj) {
@@ -62,15 +67,15 @@ function sheet_(name) {
   let sh = ss.getSheetByName(name);
   if (!sh) {
     sh = ss.insertSheet(name);
-    sh.appendRow(name === SHEET_VALASZ ? COLS : ["csoport", "nev", "kulcs_hash", "letrehozva"]);
+    sh.appendRow(HEADS[name]);
     sh.setFrozenRows(1);
   }
   return sh;
 }
 
-// A „valaszok” lap teljes tartalma és az oszlopnevek helye
-function table_() {
-  const sh = sheet_(SHEET_VALASZ);
+// Egy munkalap teljes tartalma és az oszlopnevek helye
+function table_(name) {
+  const sh = sheet_(name);
   const data = sh.getDataRange().getValues();
   const col = {};
   data[0].forEach((h, i) => { col[String(h)] = i; });
@@ -78,13 +83,13 @@ function table_() {
 }
 
 // Egy résztvevő sorának frissítése (vagy létrehozása) a megadott mezőkkel
-function upsert_(id, fields) {
-  const t = table_();
+function upsert_(name, id, fields) {
+  const t = table_(name), n = HEADS[name].length;
   let r = -1;
   for (let i = t.data.length - 1; i >= 1; i--) if (String(t.data[i][t.col.resztvevo_id]) === id) { r = i; break; }
-  const row = r > 0 ? t.data[r].slice() : new Array(COLS.length).fill("");
-  while (row.length < COLS.length) row.push("");
-  if (r < 0) { row[t.col.resztvevo_id] = id; row[t.col.letrehozva] = new Date(); }
+  const row = r > 0 ? t.data[r].slice() : new Array(n).fill("");
+  while (row.length < n) row.push("");
+  if (r < 0) { row[t.col.resztvevo_id] = id; if ("letrehozva" in t.col) row[t.col.letrehozva] = new Date(); }
   Object.keys(fields).forEach(k => { if (k in t.col) row[t.col[k]] = fields[k]; });
   if (r > 0) t.sh.getRange(r + 1, 1, 1, row.length).setValues([row]);
   else t.sh.appendRow(row);
@@ -117,16 +122,13 @@ function doGet(e) {
     const code = cleanCode_(p.csoport);
     const g = findGroup_(code);
     if (!g || !p.kulcs || hash_(String(p.kulcs)) !== g.hash) return json_({ ok: false, error: "Ismeretlen csoportkód vagy hibás oktatói kulcs." });
-    const t = table_(), rows = [];
-    let nPre = 0, nTest = 0, nPost = 0;
+    const t = table_(SHEET_VALASZ), rows = [];
     for (let i = 1; i < t.data.length; i++) {
       const d = t.data[i];
-      if (String(d[t.col.csoport]) !== code) continue;
-      if (d[t.col.elo_idopont] !== "") nPre++;
-      if (d[t.col.uto_idopont] !== "") nPost++;
-      if (d[t.col.teszt_idopont] !== "") { nTest++; rows.push({ t: d[t.col.teszt_idopont], v: V.map(c => Number(d[t.col[c]])) }); }
+      if (String(d[t.col.csoport]) !== code || d[t.col.teszt_idopont] === "") continue;
+      rows.push({ t: d[t.col.teszt_idopont], v: V.map(c => Number(d[t.col[c]])) });
     }
-    return json_({ ok: true, csoport: code, nev: g.nev, n: rows.length, rows: rows, stages: { pre: nPre, test: nTest, post: nPost } });
+    return json_({ ok: true, csoport: code, nev: g.nev, n: rows.length, rows: rows });
   }
 
   // Csoportkód ellenőrzése a diák oldalán
@@ -139,13 +141,12 @@ function doGet(e) {
   if (p.action === "status") {
     const kod = cleanCode_(p.kod);
     if (!kod) return json_({ ok: false });
-    const t = table_();
+    const t = table_(SHEET_KUTATAS);
     for (let i = t.data.length - 1; i >= 1; i--) {
       const d = t.data[i];
       if (String(d[t.col.kitoltokod]) !== kod) continue;
-      return json_({ ok: true, id: String(d[t.col.resztvevo_id]), kod: kod, csoport: String(d[t.col.csoport]),
-        pre: d[t.col.elo_idopont] !== "", test: d[t.col.teszt_idopont] !== "", post: d[t.col.uto_idopont] !== "",
-        v: d[t.col.teszt_idopont] !== "" ? V.map(c => Number(d[t.col[c]])) : null });
+      return json_({ ok: true, id: String(d[t.col.resztvevo_id]), kod: kod,
+        pre: d[t.col.elo_idopont] !== "", test: d[t.col.teszt_kesz_jelezve] !== "", post: d[t.col.uto_idopont] !== "" });
     }
     return json_({ ok: false });
   }
@@ -178,17 +179,17 @@ function doPost(e) {
     // 1. Kitöltés előtti kérdőív
     if (body.action === "pre") {
       const pre = body.pre || {}, rank = Array.isArray(pre.rank) ? pre.rank : [];
-      const t = table_();
+      const t = table_(SHEET_KUTATAS);
       let kod = "";
       for (let i = 1; i < t.data.length; i++) if (String(t.data[i][t.col.resztvevo_id]) === id) { kod = String(t.data[i][t.col.kitoltokod]); break; }
       if (!kod) kod = newKod_(t);
-      const f = { kitoltokod: kod, csoport: code, elo_idopont: new Date(), elo1_tudas: intIn_(pre.p1, 1, 6), elo2_hasznalna: intIn_(pre.p2, 1, 5), verzio: String(body.ver || "").slice(0, 20) };
+      const f = { kitoltokod: kod, elo_idopont: new Date(), elo1_tudas: intIn_(pre.p1, 1, 6), elo2_hasznalna: intIn_(pre.p2, 1, 5), verzio: String(body.ver || "").slice(0, 20) };
       ELO3.forEach((c, k) => { f[c] = intIn_(rank[k], 1, ELO3.length); });
-      upsert_(id, f);
+      upsert_(SHEET_KUTATAS, id, f);
       return json_({ ok: true, kod: kod });
     }
 
-    // 2. A teszt (a 22 állítás és a besorolás)
+    // A teszt (a 22 állítás és a besorolás), az index.html küldi
     if (body.action === "test" || body.action === "submit") {
       const v = body.v;
       if (!Array.isArray(v) || v.length !== ITEMS || v.some(x => [1, 2, 3, 4].indexOf(Number(x)) < 0)) {
@@ -198,14 +199,20 @@ function doPost(e) {
       const f = { teszt_idopont: new Date(), tipus: tipus >= 1 && tipus <= 4 ? tipus : "", tipus_nev: tipus >= 1 && tipus <= 4 ? TIPUSOK[tipus - 1] : "", verzio: String(body.ver || "").slice(0, 20) };
       if (code) f.csoport = code;
       V.forEach((c, i) => { f[c] = Number(v[i]); });
-      upsert_(id, f);
+      upsert_(SHEET_VALASZ, id, f);
+      return json_({ ok: true });
+    }
+
+    // A résztvevő jelezte, hogy kitöltötte a tesztet (a kutatás oldalán)
+    if (body.action === "testdone") {
+      upsert_(SHEET_KUTATAS, id, { teszt_kesz_jelezve: new Date() });
       return json_({ ok: true });
     }
 
     // 3. Kitöltés utáni kérdőív
     if (body.action === "post" || body.action === "feedback") {
       const post = body.post || {};
-      upsert_(id, { uto_idopont: new Date(), uto1_csillag: intIn_(post.stars, 1, 5), uto2_fizetne: intIn_(post.pay, 1, 6), uto3_igeny: text_(post.need), uto4_megjegyzes: text_(post.note) });
+      upsert_(SHEET_KUTATAS, id, { uto_idopont: new Date(), uto1_csillag: intIn_(post.stars, 1, 5), uto2_fizetne: intIn_(post.pay, 1, 6), uto3_igeny: text_(post.need), uto4_megjegyzes: text_(post.note) });
       return json_({ ok: true });
     }
 
