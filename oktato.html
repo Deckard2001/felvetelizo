@@ -72,6 +72,8 @@ main { display: grid; gap: 20px; padding-bottom: 48px; }
 .counter { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
 .counter b { font-family: var(--font-display); font-size: 40px; line-height: 1; color: var(--accent); }
 .counter span { color: var(--ink-2); }
+.counter .ghost { margin-left: auto; background: transparent; color: var(--accent); border: 1px solid var(--accent); font-size: 14px; padding: 8px 16px; }
+.counter .ghost.warn { color: var(--warn); border-color: var(--warn); }
 .stages { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 14px; color: var(--ink-2); }
 .stages b { color: var(--ink); font-family: var(--font-display); }
 .find ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
@@ -135,29 +137,17 @@ footer { padding-block: 0 40px; }
 <body>
 <header class="top wrap">
   <div class="eyebrow">Milyen felvételiző vagy? · oktatói felület</div>
-  <h1 id="pageTitle">Új csoport</h1>
+  <h1 id="pageTitle">Olvassátok be a QR-kódot</h1>
 </header>
 
 <main class="wrap">
-  <!-- 1. A csoport neve -->
-  <section class="sheet" id="scStart">
-    <form class="start" id="createForm">
-      <input id="newName" maxlength="80" placeholder="A csoport neve, pl. Báthory Líceum, 12.B" aria-label="A csoport neve" required>
-      <button type="submit" class="btn" id="createBtn">Mehet</button>
-    </form>
-    <div class="err" id="createErr" hidden></div>
-    <div class="recent" id="recent" hidden></div>
-    <p class="method" id="offNote" hidden>Az adatgyűjtés még nincs bekapcsolva, ezért a felület most bemutató adatokkal működik.</p>
-    <p class="method">A diákok névtelenül töltik ki a kérdőívet, és csak akkor rögzítjük a válaszaikat, ha hozzájárulnak. Kérjük, mondd el nekik, hogy a kitöltés önkéntes. Ha 16 évesnél fiatalabbak is vannak a csoportban, a szülői hozzájárulásról az iskola szabályai szerint gondoskodj.</p>
-  </section>
-
   <!-- 2. QR-kód -->
-  <section class="sheet qrsheet" id="scQr" hidden>
+  <section class="sheet qrsheet" id="scQr">
     <div class="qrgrid">
       <figure class="qrart"><img src="img/csapat.webp?v=1" alt="Négy fiatal, a négy felvételizőtípus: kalandvágyó, lázadó, akadémikus és nagyravágyó" width="900" height="720"></figure>
       <div class="qrside">
-        <h2 id="gName"></h2>
-        <p class="qrcall">Milyen felvételiző vagy? Olvasd be a kódot!</p>
+        <h2>Milyen felvételiző vagy?</h2>
+        <p class="qrcall">Olvasd be a kódot, és töltsd ki a tesztet!</p>
         <div class="qr" id="qrBox" aria-label="QR-kód a kérdőívhez"></div>
         <div class="qrlink" id="qrLink"></div>
         <div class="row">
@@ -169,13 +159,16 @@ footer { padding-block: 0 40px; }
   </section>
 
   <!-- 3. Eredmény -->
-  <section id="scRes" hidden style="display:grid;gap:20px">
+  <section id="scRes" style="display:grid;gap:20px">
     <div class="sheet">
-      <div class="counter"><b id="nCount">0</b><span id="nText">kitöltötte a tesztet</span></div>
+      <div class="counter"><b id="nCount">0</b><span id="nText">kitöltötte a tesztet</span>
+        <button type="button" class="btn ghost" id="clearBtn">Ürítés</button></div>
       <p class="muted" id="resHint"></p>
+      <p class="muted" id="clearInfo" hidden></p>
     </div>
     <div id="dash" style="display:grid;gap:20px"></div>
-    <div><button type="button" class="linkbtn" id="newBtn">Új csoport létrehozása</button></div>
+    <p class="method" id="offNote" hidden>Az adatgyűjtés még nincs bekapcsolva, ezért a felület most bemutató adatokkal működik.</p>
+    <p class="method">A diákok névtelenül töltik ki a tesztet, és csak akkor rögzítjük a válaszaikat, ha hozzájárulnak. Kérjük, mondd el nekik, hogy a kitöltés önkéntes. Ha 16 évesnél fiatalabbak is vannak köztük, a szülői hozzájárulásról az iskola szabályai szerint gondoskodj.</p>
   </section>
 </main>
 
@@ -229,18 +222,6 @@ footer { padding-block: 0 40px; }
   const teacherBase = location.href.split("?")[0].split("#")[0];
   const DEMO = !SCRIPT_URL;
   let current = null, timer = null;
-
-  // ---------- Korábbi csoportok ezen az eszközön ----------
-  const store = {
-    get() { try { return JSON.parse(localStorage.getItem("felv_csoportok") || "[]"); } catch (e) { return []; } },
-    add(g) { try { const a = store.get().filter(x => x.code !== g.code); a.unshift(g); localStorage.setItem("felv_csoportok", JSON.stringify(a.slice(0, 8))); } catch (e) {} }
-  };
-  function showRecent() {
-    const a = DEMO ? [] : store.get();
-    $("recent").hidden = !a.length;
-    $("recent").innerHTML = a.length ? "Korábbi csoportjaid: " + a.map((g, i) => `<button type="button" class="linkbtn" data-i="${i}">${esc(g.nev)}</button>`).join("") : "";
-    $("recent").onclick = e => { const b = e.target.closest("[data-i]"); if (b) openGroup(a[+b.dataset.i]); };
-  }
 
   function classify(raw) {
     const v = raw.map((x, j) => (x - MU[j]) / SD[j]);
@@ -400,27 +381,35 @@ footer { padding-block: 0 40px; }
       </div>`;
   }
 
-  function refresh() {
-    if (!current) return;
-    if (DEMO) { renderResults(current.rows); return; }
-    fetch(SCRIPT_URL + "?" + new URLSearchParams({ action: "group", csoport: current.code, kulcs: current.key }))
-      .then(r => r.json()).then(j => { if (j.ok) renderResults(j.rows || []); }).catch(() => {});
+  // Ürítés: csak ezen a gépen indítja újra a nézetet egy időponttól. A táblázatból semmi nem törlődik.
+  const CLEAR_KEY = "felv_oktato_urites";
+  let clearAt = null;
+  try { const s = localStorage.getItem(CLEAR_KEY); if (s) clearAt = new Date(s); } catch (e) {}
+  const since = rows => clearAt ? rows.filter(r => r.t && new Date(r.t) > clearAt) : rows;
+  function showClearInfo() {
+    $("clearInfo").hidden = !clearAt;
+    if (clearAt) $("clearInfo").innerHTML = `Csak a ${clearAt.toLocaleString("hu-HU", { month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" })} utáni kitöltések látszanak. A korábbiak megmaradtak a táblázatban. <button type="button" class="linkbtn" id="showAll">Összes mutatása</button>`;
+    if ($("showAll")) $("showAll").onclick = () => { clearAt = null; try { localStorage.removeItem(CLEAR_KEY); } catch (e) {} showClearInfo(); refresh(); };
   }
+  let armed = null;
+  $("clearBtn").onclick = () => {
+    const b = $("clearBtn");
+    if (!armed) {
+      b.textContent = "Biztosan? Kattints újra"; b.classList.add("warn");
+      armed = setTimeout(() => { armed = null; b.textContent = "Ürítés"; b.classList.remove("warn"); }, 4000);
+      return;
+    }
+    clearTimeout(armed); armed = null; b.textContent = "Ürítés"; b.classList.remove("warn");
+    clearAt = new Date();
+    try { localStorage.setItem(CLEAR_KEY, clearAt.toISOString()); } catch (e) {}
+    showClearInfo(); refresh();
+  };
 
-  function openGroup(g) {
-    current = g;
-    const link = `${studentBase}?csoport=${g.code}`;
-    $("pageTitle").textContent = "Olvassátok be a QR-kódot";
-    $("gName").textContent = g.nev;
-    $("qrBox").innerHTML = qrSvg(link);
-    $("qrLink").innerHTML = `vagy nyissátok meg: <a href="${esc(link)}" style="color:var(--ink);font-weight:600">${esc(link.replace(/^https?:\/\//, ""))}</a>`;
-    $("copyLink").onclick = e => { if (navigator.clipboard) navigator.clipboard.writeText(link).then(() => { e.target.textContent = "Másolva"; setTimeout(() => { e.target.textContent = "Link másolása"; }, 1500); }, () => {}); };
-    $("dlQr").onclick = () => downloadQr(link, g.code);
-    $("scStart").hidden = true; $("scQr").hidden = false; $("scRes").hidden = false;
-    if (!DEMO) { try { history.replaceState(null, "", `?csoport=${g.code}&kulcs=${g.key}`); } catch (e) {} store.add({ code: g.code, key: g.key, nev: g.nev }); }
-    refresh();
-    clearInterval(timer);
-    timer = setInterval(() => { if (!document.hidden) refresh(); }, POLL_MS);
+  // Az összes kitöltés összesítése (a szkript 30 másodpercig gyorsítótárazza)
+  const DEMO_ROWS = DEMO ? demoRows(24) : [];
+  function refresh() {
+    if (DEMO) { renderResults(since(DEMO_ROWS)); return; }
+    fetch(SCRIPT_URL + "?action=all").then(r => r.json()).then(j => { if (j.ok) renderResults(since(j.rows || [])); }).catch(() => {});
   }
 
   // ---------- Bemutató: kitalált válaszok a típusprofilok köré ----------
@@ -430,40 +419,21 @@ footer { padding-block: 0 40px; }
     const mix = [0.12, 0.42, 0.30, 0.16], rows = [];
     for (let i = 0; i < n; i++) {
       let u = rnd(), k = 0; while (u > mix[k] && k < 3) { u -= mix[k]; k++; }
-      rows.push({ v: CENTRES[k].map((c, j) => Math.max(1, Math.min(4, Math.round(MU[j] + SD[j] * (0.7 * c + 0.75 * gauss()))))) });
+      rows.push({ t: new Date(Date.now() - (n - i) * 60000).toISOString(), v: CENTRES[k].map((c, j) => Math.max(1, Math.min(4, Math.round(MU[j] + SD[j] * (0.7 * c + 0.75 * gauss()))))) });
     }
     return rows;
   }
 
   // ---------- Indítás ----------
+  const link = studentBase;
+  $("qrBox").innerHTML = qrSvg(link);
+  $("qrLink").innerHTML = `vagy nyissátok meg: <a href="${esc(link)}" style="color:var(--ink);font-weight:600">${esc(link.replace(/^https?:\/\//, ""))}</a>`;
+  $("copyLink").onclick = e => { if (navigator.clipboard) navigator.clipboard.writeText(link).then(() => { e.target.textContent = "Másolva"; setTimeout(() => { e.target.textContent = "Link másolása"; }, 1500); }, () => {}); };
+  $("dlQr").onclick = () => downloadQr(link, "teszt");
   $("offNote").hidden = !DEMO;
-  showRecent();
-  $("createForm").addEventListener("submit", e => {
-    e.preventDefault();
-    const nev = $("newName").value.trim();
-    if (!nev) return;
-    if (DEMO) { openGroup({ code: "DEMO01", key: "", nev, rows: demoRows(24) }); return; }
-    $("createBtn").disabled = true; $("createErr").hidden = true;
-    fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "create", nev }) }).then(r => r.json()).then(j => {
-      $("createBtn").disabled = false;
-      if (!j.ok) throw new Error(j.error || "");
-      openGroup({ code: j.csoport, key: j.kulcs, nev: j.nev });
-    }).catch(err => { $("createBtn").disabled = false; $("createErr").textContent = err.message || "Nem sikerült létrehozni a csoportot. Próbáld újra."; $("createErr").hidden = false; });
-  });
-  $("newBtn").onclick = () => {
-    clearInterval(timer); current = null;
-    try { history.replaceState(null, "", teacherBase); } catch (e) {}
-    $("pageTitle").textContent = "Új csoport"; $("newName").value = "";
-    $("scStart").hidden = false; $("scQr").hidden = true; $("scRes").hidden = true; showRecent();
-    window.scrollTo(0, 0);
-  };
-  const p = new URLSearchParams(location.search);
-  if (!DEMO && p.get("csoport") && p.get("kulcs")) {
-    const code = p.get("csoport").toUpperCase(), key = p.get("kulcs");
-    fetch(SCRIPT_URL + "?" + new URLSearchParams({ action: "group", csoport: code, kulcs: key })).then(r => r.json()).then(j => {
-      if (j.ok) openGroup({ code, key, nev: j.nev });
-    }).catch(() => {});
-  }
+  showClearInfo();
+  refresh();
+  timer = setInterval(() => { if (!document.hidden) refresh(); }, POLL_MS);
 })();
 </script>
 </body>

@@ -243,6 +243,17 @@ function doGet(e) {
     return json_({ ok: true, csoport: code, nev: g.nev, n: rows.length, rows: rows });
   }
 
+  // Oktatói nézet: az összes tesztkitöltés (30 másodpercig gyorsítótárazva, hogy sok néző se terhelje)
+  if (p.action === "all") {
+    const cache = CacheService.getScriptCache(), hit = cache.get("osszes_teszt");
+    if (hit) return ContentService.createTextOutput(hit).setMimeType(ContentService.MimeType.JSON);
+    const T = build_(readLog_().filter(x => x.ev === "test"), false).T;
+    const rows = Object.keys(T).map(id => ({ t: T[id].teszt_idopont, v: V.map(c => Number(T[id][c])) }));
+    const out = JSON.stringify({ ok: true, n: rows.length, rows: rows });
+    if (out.length < 95000) cache.put("osszes_teszt", out, 30);
+    return ContentService.createTextOutput(out).setMimeType(ContentService.MimeType.JSON);
+  }
+
   // Csoportkód ellenőrzése a diák oldalán
   if (p.action === "check") {
     const g = findGroup_(cleanCode_(p.csoport));

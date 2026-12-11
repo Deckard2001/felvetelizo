@@ -9,7 +9,7 @@ Két külön alkalmazás van a repóban, közös adatgyűjtő szkripttel:
 | Fájl | Mire való |
 |---|---|
 | `index.html` | A teszt: besorolás a négy felvételizőtípus egyikébe, a 11 dimenziós profil és az illeszkedési jelentés egy kiválasztott magyarországi egyetemhez. |
-| `oktato.html` | Oktatói felület: a csoport nevének megadása után QR-kód a teszthez, alatta a csoport eredménye, amely magától frissül. |
+| `oktato.html` | Oktatói felület: QR-kód a teszthez és alatta az összes kitöltés összesített eredménye, amely magától frissül. Az „Ürítés” gomb csak az adott gépen indítja újra a nézetet (onnantól csak az új kitöltések látszanak); a táblázatból semmit nem töröl. |
 
 **2. Az előtte–utána kutatás** (`kutatas/` mappa, a teszttől független)
 
