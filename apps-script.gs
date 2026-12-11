@@ -8,10 +8,12 @@
  *       Végrehajtás mint: Én
  *       Hozzáférés: Bárki
  *     → Telepítés. Engedélyezd a hozzáférést a saját fiókoddal.
- *  4. Másold ki a kapott webalkalmazás-URL-t (…/exec végű), és írd be az index.html és az
- *     oktato.html elején a SCRIPT_URL = "" idézőjelei közé.
+ *  4. Másold ki a kapott webalkalmazás-URL-t (…/exec végű), és írd be a kutatas.html,
+ *     az index.html és az oktato.html elején a SCRIPT_URL = "" idézőjelei közé.
  *
  * A szkript két munkalapot hoz létre magától: „valaszok” és „csoportok”.
+ * A „valaszok” lapon egy sor egy résztvevő: ugyanabba a sorba kerül a kitöltés előtti kérdőív,
+ * a teszt és a kitöltés utáni kérdőív, a résztvevő azonosítója alapján.
  * Név, e-mail-cím vagy IP-cím nem kerül rögzítésre.
  */
 
@@ -20,38 +22,73 @@ const SHEET_CSOPORT = "csoportok";
 const ITEMS = 22;
 const TIPUSOK = ["Akadémikus", "Lázadó", "Kalandvágyó", "Nagyravágyó"];
 const KOD_ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // nincs benne O/0, I/1
+const ELO3 = ["elo3_megfogalmazas", "elo3_uj_otletek", "elo3_szukites", "elo3_magyarazat", "elo3_osszehasonlitas"];
+const V = Array.from({ length: ITEMS }, (_, i) => "v" + (i + 1));
+const COLS = ["resztvevo_id", "kitoltokod", "csoport", "letrehozva",
+  "elo_idopont", "elo1_tudas", "elo2_hasznalna"].concat(ELO3,
+  ["teszt_idopont"], V, ["tipus", "tipus_nev",
+  "uto_idopont", "uto1_csillag", "uto2_fizetne", "uto3_igeny", "uto4_megjegyzes", "verzio"]);
+
+// ---------- segédfüggvények ----------
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+function hash_(s) {
+  const raw = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8);
+  return raw.map(b => ((b + 256) % 256).toString(16).padStart(2, "0")).join("");
+}
+function randomString_(n) {
+  let s = "";
+  for (let i = 0; i < n; i++) s += KOD_ABC.charAt(Math.floor(Math.random() * KOD_ABC.length));
+  return s;
+}
+function cleanCode_(c) {
+  c = String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  return c.length >= 4 && c.length <= 10 ? c : "";
+}
+function cleanId_(s) { return String(s || "").replace(/[^A-Za-z0-9-]/g, "").slice(0, 40); }
+// Szabad szöveg: hosszkorlát, és ne értelmezze a táblázat képletként
+function text_(s) {
+  s = String(s == null ? "" : s).replace(/\s+/g, " ").trim().slice(0, 1000);
+  return /^[=+\-@]/.test(s) ? "'" + s : s;
+}
+function intIn_(x, lo, hi) {
+  const n = Number(x);
+  return Number.isInteger(n) && n >= lo && n <= hi ? n : "";
+}
 
 function sheet_(name) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName(name);
   if (!sh) {
     sh = ss.insertSheet(name);
-    if (name === SHEET_VALASZ) {
-      const head = ["idopont", "csoport", "kitolto_id"];
-      for (let i = 1; i <= ITEMS; i++) head.push("v" + i);
-      head.push("tipus", "tipus_nev", "verzio");
-      sh.appendRow(head);
-    } else {
-      sh.appendRow(["csoport", "nev", "kulcs_hash", "letrehozva"]);
-    }
+    sh.appendRow(name === SHEET_VALASZ ? COLS : ["csoport", "nev", "kulcs_hash", "letrehozva"]);
     sh.setFrozenRows(1);
   }
   return sh;
 }
 
-function json_(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+// A „valaszok” lap teljes tartalma és az oszlopnevek helye
+function table_() {
+  const sh = sheet_(SHEET_VALASZ);
+  const data = sh.getDataRange().getValues();
+  const col = {};
+  data[0].forEach((h, i) => { col[String(h)] = i; });
+  return { sh, data, col };
 }
 
-function hash_(s) {
-  const raw = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8);
-  return raw.map(b => ((b + 256) % 256).toString(16).padStart(2, "0")).join("");
-}
-
-function randomString_(n) {
-  let s = "";
-  for (let i = 0; i < n; i++) s += KOD_ABC.charAt(Math.floor(Math.random() * KOD_ABC.length));
-  return s;
+// Egy résztvevő sorának frissítése (vagy létrehozása) a megadott mezőkkel
+function upsert_(id, fields) {
+  const t = table_();
+  let r = -1;
+  for (let i = t.data.length - 1; i >= 1; i--) if (String(t.data[i][t.col.resztvevo_id]) === id) { r = i; break; }
+  const row = r > 0 ? t.data[r].slice() : new Array(COLS.length).fill("");
+  while (row.length < COLS.length) row.push("");
+  if (r < 0) { row[t.col.resztvevo_id] = id; row[t.col.letrehozva] = new Date(); }
+  Object.keys(fields).forEach(k => { if (k in t.col) row[t.col[k]] = fields[k]; });
+  if (r > 0) t.sh.getRange(r + 1, 1, 1, row.length).setValues([row]);
+  else t.sh.appendRow(row);
+  return row;
 }
 
 function findGroup_(code) {
@@ -63,70 +100,113 @@ function findGroup_(code) {
   return null;
 }
 
-function cleanCode_(c) {
-  c = String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-  return c.length >= 4 && c.length <= 10 ? c : "";
+function newKod_(t) {
+  const used = {};
+  for (let i = 1; i < t.data.length; i++) used[String(t.data[i][t.col.kitoltokod])] = true;
+  let k;
+  do { k = randomString_(5); } while (used[k]);
+  return k;
 }
 
+// ---------- GET ----------
 function doGet(e) {
   const p = (e && e.parameter) || {};
+
+  // Oktatói nézet: a csoport tesztválaszai és a kitöltés állása
   if (p.action === "group") {
     const code = cleanCode_(p.csoport);
     const g = findGroup_(code);
     if (!g || !p.kulcs || hash_(String(p.kulcs)) !== g.hash) return json_({ ok: false, error: "Ismeretlen csoportkód vagy hibás oktatói kulcs." });
-    const data = sheet_(SHEET_VALASZ).getDataRange().getValues();
-    const rows = [];
-    for (let r = 1; r < data.length; r++) {
-      if (String(data[r][1]) !== code) continue;
-      rows.push({ t: data[r][0], v: data[r].slice(3, 3 + ITEMS).map(Number) });
+    const t = table_(), rows = [];
+    let nPre = 0, nTest = 0, nPost = 0;
+    for (let i = 1; i < t.data.length; i++) {
+      const d = t.data[i];
+      if (String(d[t.col.csoport]) !== code) continue;
+      if (d[t.col.elo_idopont] !== "") nPre++;
+      if (d[t.col.uto_idopont] !== "") nPost++;
+      if (d[t.col.teszt_idopont] !== "") { nTest++; rows.push({ t: d[t.col.teszt_idopont], v: V.map(c => Number(d[t.col[c]])) }); }
     }
-    return json_({ ok: true, csoport: code, nev: g.nev, n: rows.length, rows: rows });
+    return json_({ ok: true, csoport: code, nev: g.nev, n: rows.length, rows: rows, stages: { pre: nPre, test: nTest, post: nPost } });
   }
+
+  // Csoportkód ellenőrzése a diák oldalán
   if (p.action === "check") {
     const g = findGroup_(cleanCode_(p.csoport));
     return json_({ ok: !!g, nev: g ? g.nev : "" });
   }
+
+  // Folytatás kitöltőkóddal (másik eszközön vagy törölt böngészőadatok után)
+  if (p.action === "status") {
+    const kod = cleanCode_(p.kod);
+    if (!kod) return json_({ ok: false });
+    const t = table_();
+    for (let i = t.data.length - 1; i >= 1; i--) {
+      const d = t.data[i];
+      if (String(d[t.col.kitoltokod]) !== kod) continue;
+      return json_({ ok: true, id: String(d[t.col.resztvevo_id]), kod: kod, csoport: String(d[t.col.csoport]),
+        pre: d[t.col.elo_idopont] !== "", test: d[t.col.teszt_idopont] !== "", post: d[t.col.uto_idopont] !== "",
+        v: d[t.col.teszt_idopont] !== "" ? V.map(c => Number(d[t.col[c]])) : null });
+    }
+    return json_({ ok: false });
+  }
+
   return json_({ ok: true, service: "felvetelizo" });
 }
 
+// ---------- POST ----------
 function doPost(e) {
   let body;
   try { body = JSON.parse(e.postData.contents); } catch (err) { return json_({ ok: false, error: "Hibás kérés." }); }
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
+    // Új csoport (oktatói felület)
     if (body.action === "create") {
       const nev = String(body.nev || "").slice(0, 80).trim() || "Névtelen csoport";
       let code;
       do { code = randomString_(6); } while (findGroup_(code));
       const kulcs = randomString_(16);
-      sheet_(SHEET_CSOPORT).appendRow([code, nev, hash_(kulcs), new Date()]);
+      sheet_(SHEET_CSOPORT).appendRow([code, text_(nev), hash_(kulcs), new Date()]);
       return json_({ ok: true, csoport: code, kulcs: kulcs, nev: nev });
     }
 
-    if (body.action === "submit") {
+    const id = cleanId_(body.id);
+    if (!id) return json_({ ok: false, error: "Hiányzó azonosító." });
+    let code = cleanCode_(body.csoport);
+    if (code && !findGroup_(code)) code = "";
+
+    // 1. Kitöltés előtti kérdőív
+    if (body.action === "pre") {
+      const pre = body.pre || {}, rank = Array.isArray(pre.rank) ? pre.rank : [];
+      const t = table_();
+      let kod = "";
+      for (let i = 1; i < t.data.length; i++) if (String(t.data[i][t.col.resztvevo_id]) === id) { kod = String(t.data[i][t.col.kitoltokod]); break; }
+      if (!kod) kod = newKod_(t);
+      const f = { kitoltokod: kod, csoport: code, elo_idopont: new Date(), elo1_tudas: intIn_(pre.p1, 1, 6), elo2_hasznalna: intIn_(pre.p2, 1, 5), verzio: String(body.ver || "").slice(0, 20) };
+      ELO3.forEach((c, k) => { f[c] = intIn_(rank[k], 1, ELO3.length); });
+      upsert_(id, f);
+      return json_({ ok: true, kod: kod });
+    }
+
+    // 2. A teszt (a 22 állítás és a besorolás)
+    if (body.action === "test" || body.action === "submit") {
       const v = body.v;
       if (!Array.isArray(v) || v.length !== ITEMS || v.some(x => [1, 2, 3, 4].indexOf(Number(x)) < 0)) {
         return json_({ ok: false, error: "Hiányos válaszok." });
       }
-      const id = String(body.id || "").replace(/[^A-Za-z0-9-]/g, "").slice(0, 40);
-      if (!id) return json_({ ok: false, error: "Hiányzó azonosító." });
-      let code = cleanCode_(body.csoport);
-      if (code && !findGroup_(code)) code = "";
       const tipus = Number(body.tipus);
-      const row = [new Date(), code, id].concat(v.map(Number)).concat([
-        tipus >= 1 && tipus <= 4 ? tipus : "",
-        tipus >= 1 && tipus <= 4 ? TIPUSOK[tipus - 1] : "",
-        String(body.ver || "").slice(0, 20)
-      ]);
-      const sh = sheet_(SHEET_VALASZ);
-      // Ha ugyanaz a kitöltő módosítja a válaszait, a sorát frissítjük, nem duplikáljuk.
-      const ids = sh.getLastRow() > 1 ? sh.getRange(2, 3, sh.getLastRow() - 1, 1).getValues() : [];
-      let target = -1;
-      for (let r = ids.length - 1; r >= 0; r--) if (String(ids[r][0]) === id) { target = r + 2; break; }
-      if (target > 0) sh.getRange(target, 1, 1, row.length).setValues([row]);
-      else sh.appendRow(row);
-      return json_({ ok: true, csoport: code });
+      const f = { teszt_idopont: new Date(), tipus: tipus >= 1 && tipus <= 4 ? tipus : "", tipus_nev: tipus >= 1 && tipus <= 4 ? TIPUSOK[tipus - 1] : "", verzio: String(body.ver || "").slice(0, 20) };
+      if (code) f.csoport = code;
+      V.forEach((c, i) => { f[c] = Number(v[i]); });
+      upsert_(id, f);
+      return json_({ ok: true });
+    }
+
+    // 3. Kitöltés utáni kérdőív
+    if (body.action === "post" || body.action === "feedback") {
+      const post = body.post || {};
+      upsert_(id, { uto_idopont: new Date(), uto1_csillag: intIn_(post.stars, 1, 5), uto2_fizetne: intIn_(post.pay, 1, 6), uto3_igeny: text_(post.need), uto4_megjegyzes: text_(post.note) });
+      return json_({ ok: true });
     }
 
     return json_({ ok: false, error: "Ismeretlen művelet." });

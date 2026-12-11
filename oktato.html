@@ -66,6 +66,8 @@ main { display: grid; gap: 20px; padding-bottom: 48px; }
 .counter { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
 .counter b { font-family: var(--font-display); font-size: 40px; line-height: 1; color: var(--accent); }
 .counter span { color: var(--ink-2); }
+.stages { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 14px; color: var(--ink-2); }
+.stages b { color: var(--ink); font-family: var(--font-display); }
 .find ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
 .find li { font-size: 15px; }
 .trow { display: grid; grid-template-columns: 120px minmax(0, 1fr) 124px; gap: 12px; align-items: center; font-size: 14px; }
@@ -146,6 +148,7 @@ footer { padding-block: 0 40px; }
     <h2 id="gName"></h2>
     <div class="qr" id="qrBox" aria-label="QR-kód a kérdőívhez"></div>
     <div class="qrlink" id="qrLink"></div>
+    <p class="muted" style="max-width:52ch">A QR-kód a háromlépéses kutatáshoz vezet: kezdő kérdések, teszt, záró kérdések. A diákok bármikor abbahagyhatják, és ugyanezzel a QR-kóddal ott folytatják, ahol abbahagyták.</p>
     <div class="row">
       <button type="button" class="linkbtn" id="copyLink">Link másolása</button>
       <button type="button" class="linkbtn" id="dlQr">QR-kód letöltése</button>
@@ -155,7 +158,8 @@ footer { padding-block: 0 40px; }
   <!-- 3. Eredmény -->
   <section id="scRes" hidden style="display:grid;gap:20px">
     <div class="sheet">
-      <div class="counter"><b id="nCount">0</b><span id="nText">kitöltés eddig</span></div>
+      <div class="counter"><b id="nCount">0</b><span id="nText">kitöltötte a tesztet</span></div>
+      <div class="stages" id="stages"></div>
       <p class="muted" id="resHint"></p>
     </div>
     <div id="dash" style="display:grid;gap:20px"></div>
@@ -303,15 +307,16 @@ footer { padding-block: 0 40px; }
   }
 
   // ---------- Eredmény ----------
-  function renderResults(rows) {
+  function renderResults(rows, st) {
     const people = rows.map(r => classify(r.v)), n = people.length;
     $("nCount").textContent = n;
-    $("nText").textContent = "kitöltés eddig";
+    $("nText").textContent = "kitöltötte a tesztet";
+    if (st) $("stages").innerHTML = `<span><b>${st.pre}</b> kitöltötte a kezdő kérdéseket</span><span><b>${st.test}</b> a tesztet</span><span><b>${st.post}</b> a záró kérdéseket</span>`;
     if (n < MIN_N) {
-      $("resHint").textContent = `Az eredmény ${MIN_N} kitöltés után jelenik meg itt, és magától frissül, ahogy a diákok végeznek.`;
+      $("resHint").textContent = `Az eredmény ${MIN_N} teszt-kitöltés után jelenik meg itt, és magától frissül, ahogy a diákok végeznek.`;
       $("dash").innerHTML = ""; return;
     }
-    $("resHint").textContent = DEMO ? "Bemutató, kitalált kitöltésekkel." : "Az oldal magától frissül, ahogy újabb diákok végeznek.";
+    $("resHint").textContent = (DEMO ? "Bemutató, kitalált kitöltésekkel." : "Az oldal magától frissül, ahogy újabb diákok végeznek.") + (n < 15 ? " Kis csoportnál egy-két diák is sokat változtathat a képen, ezért az eltéréseket óvatosan érdemes értelmezni." : "");
     const share = [0, 1, 2, 3].map(k => people.filter(p => p.best === k).length / n);
     const mean = DOMAINS.map((_, k) => people.reduce((s, p) => s + p.dim[k], 0) / n);
     const sdg = DOMAINS.map((_, k) => Math.sqrt(people.reduce((s, p) => s + (p.dim[k] - mean[k]) ** 2, 0) / (n - 1)));
@@ -338,11 +343,6 @@ footer { padding-block: 0 40px; }
     const talkDims = [...new Set([...divided, ...[...DOMAINS.keys()].sort((a, b) => Math.abs(eff[b]) - Math.abs(eff[a]))])].slice(0, 3);
     const why = k => divided.includes(k) ? "ebben a legmegosztottabb a csoport" : eff[k] > 0 ? "a csoportnak fontosabb, mint a 2024-es átlag" : "a csoportnak kevésbé fontos, mint a 2024-es átlag";
     $("dash").innerHTML = `
-      <div class="sheet find">
-        <h3>Mi jött ki?</h3>
-        <ul>${f.map(x => `<li>${x}</li>`).join("")}</ul>
-        ${n < 15 ? `<p class="method">Kis csoportnál egy-két diák is sokat változtathat a képen, ezért az eltéréseket óvatosan érdemes értelmezni.</p>` : ""}
-      </div>
       <div class="sheet">
         <h3>A típusok megoszlása</h3>
         <div style="display:grid;gap:12px">${GROUPS.map(([nm, col, tg], k) => `
@@ -390,14 +390,14 @@ footer { padding-block: 0 40px; }
 
   function refresh() {
     if (!current) return;
-    if (DEMO) { renderResults(current.rows); return; }
+    if (DEMO) { renderResults(current.rows, { pre: 27, test: current.rows.length, post: 19 }); return; }
     fetch(SCRIPT_URL + "?" + new URLSearchParams({ action: "group", csoport: current.code, kulcs: current.key }))
-      .then(r => r.json()).then(j => { if (j.ok) renderResults(j.rows || []); }).catch(() => {});
+      .then(r => r.json()).then(j => { if (j.ok) renderResults(j.rows || [], j.stages); }).catch(() => {});
   }
 
   function openGroup(g) {
     current = g;
-    const link = `${studentBase}?csoport=${g.code}`;
+    const link = `${studentBase}kutatas.html?csoport=${g.code}`;
     $("pageTitle").textContent = "Olvassátok be a QR-kódot";
     $("gName").textContent = g.nev;
     $("qrBox").innerHTML = qrSvg(link);

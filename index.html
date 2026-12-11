@@ -158,6 +158,9 @@ legend .n { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 
 .consent-body p { margin: 0; }
 .consent-check { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start; font-size: 14px; cursor: pointer; }
 .consent-check input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); }
+.studynote { font-size: 14px; color: var(--ink-2); }
+.next { border-color: var(--accent); }
+.next p { margin: 0; color: var(--ink-2); }
 .savestat { margin: -8px 0 0; font-size: 13px; color: var(--muted); min-height: 1em; }
 
 .report .lead { margin: 0; color: var(--ink-2); max-width: 62ch; }
@@ -409,15 +412,29 @@ footer { padding-block: 0 40px; }
 
   // ----- Csoportkód, tájékoztató, adatküldés -----
   const params = new URLSearchParams(location.search);
-  const GROUP = (params.get("csoport") || params.get("c") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
+  // Kutatási mód: a kutatas.html oldalról érkezve (#kutatas vagy #eredmeny) a résztvevő azonosítójával mentünk
+  const STUDY_KEY = "felv_resztvevo";
+  let STUDY = null;
+  if (/^#(kutatas|eredmeny)$/.test(location.hash)) {
+    try { STUDY = JSON.parse(localStorage.getItem(STUDY_KEY) || "null"); } catch (e) { STUDY = null; }
+    if (STUDY && !STUDY.consent) STUDY = null;
+  }
+  const saveStudy = () => { try { localStorage.setItem(STUDY_KEY, JSON.stringify(STUDY)); } catch (e) {} };
+  const GROUP = STUDY ? String(STUDY.csoport || "") : (params.get("csoport") || params.get("c") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
   const newId = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "id-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
   let fillId = newId();
-  if (SCRIPT_URL) {
+  if (STUDY) {
+    $("noSave").hidden = true;
+    if (SCRIPT_URL) $("sampleBtn").hidden = true;
+    const pill = $("groupPill");
+    pill.hidden = false;
+    pill.innerHTML = `Kutatás, 2. lépés: a teszt${STUDY.kod ? ` · kitöltőkód: <b>${esc(STUDY.kod)}</b>` : ""}`;
+  } else if (SCRIPT_URL) {
     $("consentBox").hidden = false;
     $("noSave").hidden = true;
     $("contactLine").textContent = "Kérdés esetén: " + CONTACT;
   }
-  if (GROUP) {
+  if (GROUP && !STUDY) {
     const pill = $("groupPill");
     pill.hidden = false;
     pill.innerHTML = `Csoportkód: <b>${esc(GROUP)}</b>`;
@@ -431,6 +448,12 @@ footer { padding-block: 0 40px; }
     }
   }
   function sendResult(raw, best) {
+    if (STUDY && !isSample) {
+      const mark = () => { STUDY.test = true; STUDY.v = raw; saveStudy(); return "ok"; };
+      if (!SCRIPT_URL) return Promise.resolve(mark());
+      return fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "test", id: STUDY.id, csoport: GROUP, v: raw, tipus: best + 1, ver: APP_VER }) })
+        .then(r => r.json()).then(j => j.ok ? mark() : "err").catch(() => "err");
+    }
     if (!SCRIPT_URL || isSample || !$("consent").checked) return Promise.resolve("off");
     const body = JSON.stringify({ action: "submit", csoport: GROUP, id: fillId, v: raw, tipus: best + 1, ver: APP_VER });
     return fetch(SCRIPT_URL, { method: "POST", body }).then(r => r.json()).then(j => j.ok ? "ok" : "err").catch(() => "err");
@@ -672,7 +695,7 @@ footer { padding-block: 0 40px; }
     window.scrollTo(0, 0);
   }
 
-  function render(raw) {
+  function render(raw, noSend) {
     const r = classify(raw), g = GROUPS[r.best], g2 = GROUPS[r.second];
     const rel = (r.d[r.second] - r.d[r.best]) / r.d[r.second];
     const dim = DOMAINS.map((d, k) => (r.z[2 * k] + r.z[2 * k + 1]) / 2);
@@ -694,6 +717,7 @@ footer { padding-block: 0 40px; }
         <div class="eyebrow">Az értékelésed${isSample ? " · mintaválaszok alapján" : ""}</div>
         <h1>${g.name} vagy</h1>
         <div class="tag">${g.tag}</div>
+        ${STUDY && !isSample ? `<div class="studynote">Ha átnézted az eredményedet, az oldal alján folytathatod a záró kérdésekkel.</div>` : ""}
       </div>
       <div class="sheet flowerwrap" style="--gc:${g.color}">
         <h3>A profilod a 11 dimenzión</h3>
@@ -738,6 +762,11 @@ footer { padding-block: 0 40px; }
           <span class="val">${s.pct}%</span></div>`).join("")}</div>
         <p class="method">A legközelebbi típus 100%, a legtávolabbi 0%. A másik két típus sávja azt mutatja, hol helyezkedik el a profilod a kettő között: minél hosszabb, annál közelebb állsz hozzá.</p>
       </div>
+      ${STUDY && !isSample ? `<div class="sheet next">
+        <h3>${STUDY.post ? "Köszönjük, mindhárom részt kitöltötted!" : "Utolsó lépés: négy záró kérdés"}</h3>
+        <p>${STUDY.post ? "A kutatás oldalán bármikor visszatérhetsz ide." : "Most vagy később, ugyanazzal a QR-kóddal. Ha most bezárod az oldalt, olvasd be újra a QR-kódot, és ott folytathatod."}</p>
+        ${STUDY.post ? "" : `<a class="btn" href="kutatas.html" style="justify-self:start;text-decoration:none">Tovább a záró kérdésekhez</a>`}
+      </div>` : ""}
       <div class="res-actions">
         <button type="button" class="btn secondary" id="editBtn">Válaszaim módosítása</button>
         <button type="button" class="btn" id="againBtn">Új kitöltés</button>
@@ -763,8 +792,9 @@ footer { padding-block: 0 40px; }
     $("againBtn").addEventListener("click", () => { $("quiz").reset(); isSample = false; fillId = newId(); update(); show("quiz"); });
     show("result");
     const stat = $("saveStat");
+    if (noSend) return;
     sendResult(raw, r.best).then(s => {
-      stat.textContent = s === "ok" ? "A válaszaidat névtelenül rögzítettük. Köszönjük!"
+      stat.textContent = s === "ok" ? (STUDY ? "A teszt eredményét rögzítettük." : "A válaszaidat névtelenül rögzítettük. Köszönjük!")
         : s === "err" ? "A válaszaid rögzítése most nem sikerült, de az értékelésed ettől még érvényes."
         : SCRIPT_URL && !isSample && !$("consent").checked ? "A válaszaidat nem rögzítettük." : "";
     });
@@ -786,11 +816,15 @@ footer { padding-block: 0 40px; }
   const SAMPLE = [4, 4, 3, 2, 4, 4, 1, 4, 3, 4, 3, 2, 3, 4, 3, 3, 2, 4, 2, 3, 3, 3];
   $("sampleBtn").addEventListener("click", () => {
     SAMPLE.forEach((v, i) => { $(`i${i}v${v}`).checked = true; });
-    isSample = true; update(); render(SAMPLE);
+    isSample = !(STUDY && !SCRIPT_URL); update(); render(SAMPLE);   // bemutató módban a kutatási folyamat mintaválaszokkal is végigjárható
   });
 
   window.__classify = classify;
   update();
+  if (STUDY && location.hash === "#eredmeny" && Array.isArray(STUDY.v) && STUDY.v.length === 22) {
+    STUDY.v.forEach((v, i) => { const el = $(`i${i}v${v}`); if (el) el.checked = true; });
+    update(); render(STUDY.v, true);
+  }
 })();
 </script>
 </body>

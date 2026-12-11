@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kutatás – Milyen felvételiző vagy?</title>
+<meta name="claude:search" content="Háromlépéses kutatási kérdőív diákoknak: rövid kérdések a teszt előtt, maga a felvételizőtípus-teszt, majd záró kérdések. A kitöltés bármikor megszakítható, és ugyanazzal a QR-kóddal vagy egy rövid kitöltőkóddal folytatható. Pre-post kérdőív lépésjelzővel.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root {
+  --bg: #f5f6f4; --paper: #ffffff; --ink: #16191d; --ink-2: #4f5560; --muted: #8a909a;
+  --line: #dfe2e0; --track: #eceeec; --accent: #1f5c8f; --accent-ink: #ffffff; --warn: #b4441c; --gold: #d99400;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121417; --paper: #1a1d21; --ink: #eceef0; --ink-2: #b3b8c0; --muted: #868c95;
+    --line: #2c3036; --track: #262a30; --accent: #6fa8dc; --accent-ink: #0e1114; --warn: #f08a62; --gold: #f0b43a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121417; --paper: #1a1d21; --ink: #eceef0; --ink-2: #b3b8c0; --muted: #868c95;
+  --line: #2c3036; --track: #262a30; --accent: #6fa8dc; --accent-ink: #0e1114; --warn: #f08a62; --gold: #f0b43a; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 720px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+.eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+header.top { padding-block: 32px 18px; display: grid; gap: 14px; }
+header.top h1 { font-size: clamp(28px, 6vw, 40px); }
+main { display: grid; gap: 18px; padding-bottom: 48px; }
+.sheet { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 22px clamp(16px, 4vw, 28px); display: grid; gap: 14px; min-width: 0; }
+.sheet h2 { font-size: 22px; }
+.sheet p { margin: 0; }
+.lead { color: var(--ink-2); }
+.muted { color: var(--muted); font-size: 13.5px; }
+.err { color: var(--warn); font-size: 14px; }
+.btn { font-family: var(--font-display); font-weight: 600; font-size: 16px; border: 0; border-radius: 8px; padding: 13px 22px; background: var(--accent); color: var(--accent-ink); cursor: pointer; justify-self: start; text-decoration: none; display: inline-block; }
+.btn:disabled { opacity: .5; cursor: default; }
+.linkbtn { background: none; border: 0; color: var(--accent); font: inherit; font-size: 14px; cursor: pointer; padding: 4px 2px; text-decoration: underline; text-underline-offset: 3px; justify-self: start; }
+.btn:focus-visible, .linkbtn:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* lépésjelző */
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.step { display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
+.step i { display: block; height: 6px; border-radius: 3px; background: var(--track); }
+.step.done i { background: var(--accent); opacity: .45; }
+.step.now i { background: var(--accent); }
+.step.now { color: var(--ink); font-weight: 600; }
+
+/* kérdések */
+fieldset.q { margin: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); padding: 14px 16px 16px; display: grid; gap: 12px; min-width: 0; }
+fieldset.q.missing { border-color: var(--warn); }
+legend { padding: 0; float: left; width: 100%; font-size: 15.5px; line-height: 1.45; }
+.opts { clear: both; display: grid; gap: 6px; }
+.opts input, .scale5 input, .stars input { position: absolute; opacity: 0; pointer-events: none; }
+.opts label { display: block; padding: 10px 12px; border: 1px solid var(--line); border-radius: 7px; font-size: 14.5px; color: var(--ink-2); background: var(--bg); cursor: pointer; }
+.opts label:hover, .scale5 label:hover { border-color: var(--accent); }
+.opts input:checked + label, .scale5 input:checked + label { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.opts input:focus-visible + label, .scale5 input:focus-visible + label, .stars input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
+.scale5 { clear: both; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.scale5 label { display: grid; place-items: center; gap: 2px; text-align: center; min-height: 56px; padding: 6px 4px; border: 1px solid var(--line); border-radius: 7px; font-size: 12.5px; line-height: 1.2; color: var(--ink-2); cursor: pointer; background: var(--bg); }
+.scale5 label b { font-family: var(--font-display); font-size: 17px; }
+@media (max-width: 480px) { .scale5 { grid-template-columns: 1fr; } .scale5 label { grid-template-columns: 26px minmax(0, 1fr); place-items: center start; text-align: left; min-height: 44px; font-size: 14.5px; gap: 8px; padding: 8px 12px; } }
+.rank { clear: both; display: grid; gap: 6px; }
+.rank button { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; align-items: center; text-align: left; font: inherit; font-size: 14.5px; color: var(--ink-2); background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 8px 12px 8px 8px; cursor: pointer; }
+.rank button:hover { border-color: var(--accent); }
+.rank button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rank .rk { width: 30px; height: 30px; border-radius: 50%; border: 1.5px dashed var(--line); display: grid; place-items: center; font-family: var(--font-display); font-weight: 700; font-size: 15px; }
+.rank button.on { color: var(--ink); border-color: var(--accent); }
+.rank button.on .rk { background: var(--accent); border: 0; color: var(--accent-ink); }
+.rankhelp { clear: both; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 12.5px; color: var(--muted); }
+.stars { clear: both; display: flex; gap: 4px; }
+.stars label { font-size: 36px; line-height: 1; color: var(--line); cursor: pointer; padding: 2px; }
+.stars label.lit { color: var(--gold); }
+textarea { font: inherit; font-size: 15px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; width: 100%; min-height: 84px; resize: vertical; clear: both; }
+.consent { display: grid; gap: 10px; }
+.consent summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--accent); }
+.consent-body { display: grid; gap: 8px; padding-top: 8px; font-size: 13.5px; color: var(--ink-2); }
+.consent-body p { margin: 0; }
+.check { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start; font-size: 14.5px; cursor: pointer; }
+.check input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); }
+.check.missing span { color: var(--warn); }
+
+.code { font-family: var(--font-display); font-size: 40px; font-weight: 700; letter-spacing: .12em; color: var(--accent); }
+.codebox { display: grid; gap: 4px; padding: 14px 16px; border: 1px dashed var(--accent); border-radius: 10px; justify-self: start; }
+.restore { display: flex; flex-wrap: wrap; gap: 8px; }
+.restore input { flex: 1 1 160px; min-width: 0; font: inherit; font-size: 18px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.pill { justify-self: start; font-size: 13.5px; color: var(--ink-2); background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 5px 14px; }
+.pill b { color: var(--ink); }
+footer { padding-block: 0 40px; }
+.foot { font-size: 13px; color: var(--muted); margin: 0; }
+</style>
+</head>
+<body>
+<header class="top wrap">
+  <div class="eyebrow">Milyen felvételiző vagy? · kutatás</div>
+  <h1 id="title">Egyetemválasztási kutatás</h1>
+  <div class="steps" aria-label="A kutatás lépései">
+    <div class="step" id="st1"><i></i>1. Rövid kérdések</div>
+    <div class="step" id="st2"><i></i>2. A teszt</div>
+    <div class="step" id="st3"><i></i>3. Záró kérdések</div>
+  </div>
+  <div class="pill" id="pill" hidden></div>
+</header>
+
+<main class="wrap">
+  <!-- 1. Kitöltés előtti kérdőív -->
+  <section id="scPre" hidden style="display:grid;gap:18px">
+    <div class="sheet">
+      <p class="lead">A kutatás három részből áll: most három rövid kérdés jön, utána a teszt (kb. 4 perc), a végén négy záró kérdés. Bármikor bezárhatod az oldalt: ha újra beolvasod ugyanazt a QR-kódot, ott folytathatod, ahol abbahagytad.</p>
+      <div class="consent">
+        <details>
+          <summary>Tájékoztató az adatkezelésről</summary>
+          <div class="consent-body">
+            <p>A kérdőív a <i>Milyen felvételiző vagy?</i> kutatás része. A kitöltés önkéntes, bármikor abbahagyhatod.</p>
+            <p>Névtelenül rögzítjük a kérdésekre adott válaszaidat, a teszt eredményét, a kitöltés idejét és, ha osztályoddal vagy csoportoddal töltöd ki, a csoport kódját. Hogy a három részt össze tudjuk kapcsolni, a böngésződ megjegyez egy véletlen azonosítót, és kapsz egy rövid kitöltőkódot. Nevet, e-mail-címet vagy más olyan adatot, amely alapján azonosítani lehetne téged, nem kérünk és nem tárolunk.</p>
+            <p>A csoport oktatója a csoport összesített eredményét látja, név nélkül. Az adatokat kizárólag tudományos kutatásra és oktatási célra használjuk, harmadik félnek nem adjuk át, és csak összesítve, név nélkül tesszük közzé. Mivel a válaszok névtelenek, utólag nem tudjuk őket egyenként visszakeresni és törölni.</p>
+            <p>Ha még nem töltötted be a 16. életévedet, csak akkor vegyél részt, ha a szüleid is beleegyeztek.</p>
+            <p id="contactLine"></p>
+          </div>
+        </details>
+        <label class="check" id="consentRow"><input type="checkbox" id="consent"> <span>Elolvastam a tájékoztatót, és hozzájárulok, hogy a válaszaimat névtelenül, kutatási célra rögzítsék.</span></label>
+      </div>
+    </div>
+    <div id="preForm" style="display:grid;gap:14px"></div>
+    <div style="display:grid;gap:10px">
+      <button type="button" class="btn" id="preBtn">Tovább</button>
+      <div class="err" id="preErr" hidden></div>
+    </div>
+    <div class="sheet">
+      <p class="muted">Már elkezdted egy másik telefonon vagy böngészőben? Add meg a kitöltőkódodat, és ott folytathatod, ahol abbahagytad.</p>
+      <div class="restore"><input id="restoreCode" maxlength="8" autocomplete="off" aria-label="Kitöltőkód" placeholder="KÓD"><button type="button" class="btn" id="restoreBtn">Folytatom</button></div>
+      <div class="err" id="restoreErr" hidden></div>
+    </div>
+  </section>
+
+  <!-- 2. A teszt következik -->
+  <section class="sheet" id="scTest" hidden>
+    <h2 id="testTitle">Kész az első rész!</h2>
+    <p class="lead">Most következik a teszt: 22 állítás, kb. 4 perc. Ha most nem érsz rá, bezárhatod az oldalt, és később ugyanezzel a QR-kóddal folytathatod.</p>
+    <div class="codebox"><span class="muted">A kitöltőkódod</span><span class="code" id="code1"></span><span class="muted">Írd fel vagy fotózd le. Akkor kell, ha másik telefonról vagy böngészőből folytatnád.</span></div>
+    <a class="btn" id="toTest" href="index.html">Kezdem a tesztet</a>
+  </section>
+
+  <!-- 3. Záró kérdőív -->
+  <section id="scPost" hidden style="display:grid;gap:18px">
+    <div class="sheet">
+      <h2>Utolsó lépés: négy záró kérdés</h2>
+      <p class="lead">A teszt eredményét itt bármikor újra megnézheted: <a id="seeRes1" href="index.html">az eredményem</a>.</p>
+    </div>
+    <div id="postForm" style="display:grid;gap:14px"></div>
+    <div style="display:grid;gap:10px">
+      <button type="button" class="btn" id="postBtn">Elküldöm</button>
+      <div class="err" id="postErr" hidden></div>
+    </div>
+  </section>
+
+  <!-- Kész -->
+  <section class="sheet" id="scDone" hidden>
+    <h2>Köszönjük, mindhárom részt kitöltötted!</h2>
+    <p class="lead">Az eredményedet itt bármikor újra megnézheted: <a id="seeRes2" href="index.html">az eredményem</a>.</p>
+    <div class="codebox"><span class="muted">A kitöltőkódod</span><span class="code" id="code2"></span></div>
+  </section>
+
+  <button type="button" class="linkbtn" id="resetBtn" hidden>Nem te kezdted el ezen az eszközön? Új kitöltés indítása</button>
+</main>
+
+<footer class="wrap"><p class="foot" id="demoNote" hidden>Bemutató mód: az adatgyűjtés még nincs bekapcsolva, ezért semmi nem kerül rögzítésre.</p></footer>
+
+<script>
+(() => {
+  // ===== Beállítások =====
+  // Ugyanaz az Apps Script webalkalmazás URL (…/exec), mint az index.html-ben és az oktato.html-ben.
+  const SCRIPT_URL = "";
+  // Kapcsolattartó a tájékoztatóban (név, intézmény, e-mail-cím).
+  const CONTACT = "[kutató neve, intézménye és e-mail-címe]";
+  const APP_VER = "2026-12-pilot";
+  // =======================
+
+  const PRE1 = ["Egyáltalán nem tudom.", "Inkább bizonytalan vagyok.", "Van már néhány ötletem.", "Elég jól tudom.", "Nagyon jól tudom.", "Jelenleg nem tervezek magyarországi egyetemen továbbtanulni."];
+  const PRE2 = ["Biztosan nem", "Valószínűleg nem", "Lehet", "Valószínűleg igen", "Biztosan igen"];
+  const PRE3 = ["Segítene megfogalmazni, mi fontos nekem egy képzésben.",
+    "Mutatna olyan szakokat vagy egyetemeket, amelyekre eddig nem gondoltam.",
+    "Segítene szűkíteni a listámat, ha túl sok lehetőség közül kell választanom.",
+    "Elmagyarázná, hogy egy ajánlott egyetem vagy szak miért passzolhat hozzám.",
+    "Segítene összehasonlítani két hasonló szakot aszerint, ami nekem fontos."];
+  const PAY = ["1000–1500 Ft", "1500–2500 Ft", "2500–3500 Ft", "Több mint 3500 Ft", "Nem fizetnék érte.", "Nem tudom."];
+  const KEY = "felv_resztvevo";
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const radio = name => { const el = document.querySelector(`input[name="${name}"]:checked`); return el ? +el.value : null; };
+  const newId = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "id-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+  const params = new URLSearchParams(location.search);
+  const URL_GROUP = (params.get("csoport") || params.get("c") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
+
+  // A résztvevő állapota ezen az eszközön
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; } };
+  const save = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} };
+  let P = load();
+
+  const api = {
+    get: q => fetch(SCRIPT_URL + "?" + new URLSearchParams(q)).then(r => r.json()),
+    post: b => fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(Object.assign({ ver: APP_VER }, b)) }).then(r => r.json())
+  };
+  const testLink = extra => extra ? "index.html#eredmeny" : "index.html#kutatas";
+
+  // ---------- kérdések ----------
+  let rankOrder = [];
+  $("preForm").innerHTML = `
+    <fieldset class="q" id="pre1"><legend>Most mennyire tudod, hogy melyik magyarországi egyetem illene hozzád a személyiséged, értékrended alapján?</legend>
+      <div class="opts">${PRE1.map((t, k) => `<input type="radio" name="p1" id="p1v${k + 1}" value="${k + 1}"><label for="p1v${k + 1}">${esc(t)}</label>`).join("")}</div></fieldset>
+    <fieldset class="q" id="pre2"><legend>Használnál-e olyan szolgáltatást, amely felméri, mit vársz el egy egyetemtől, és ez alapján ajánl hozzád illő egyetemet?</legend>
+      <div class="scale5">${PRE2.map((t, k) => `<input type="radio" name="p2" id="p2v${k + 1}" value="${k + 1}"><label for="p2v${k + 1}"><b>${k + 1}</b>${esc(t)}</label>`).join("")}</div></fieldset>
+    <fieldset class="q" id="pre3"><legend>Miben lenne számodra a leghasznosabb egy ilyen teszt? Rangsorold fontossági sorrendbe.</legend>
+      <div class="rankhelp"><span>Koppints a lehetőségekre sorban, kezdve a legfontosabbal.</span><button type="button" class="linkbtn" id="rankReset">Újrakezdem</button></div>
+      <div class="rank" id="rankBox"></div></fieldset>`;
+  function drawRank() {
+    $("rankBox").innerHTML = PRE3.map((t, k) => { const r = rankOrder.indexOf(k);
+      return `<button type="button" data-k="${k}" class="${r >= 0 ? "on" : ""}" aria-pressed="${r >= 0}"><span class="rk">${r >= 0 ? r + 1 : ""}</span><span>${esc(t)}</span></button>`; }).join("");
+  }
+  drawRank();
+  $("rankBox").addEventListener("click", e => {
+    const b = e.target.closest("[data-k]"); if (!b) return;
+    const k = +b.dataset.k, r = rankOrder.indexOf(k);
+    if (r >= 0) rankOrder.splice(r, 1); else rankOrder.push(k);
+    drawRank(); if (rankOrder.length === PRE3.length) $("pre3").classList.remove("missing");
+  });
+  $("rankReset").addEventListener("click", () => { rankOrder = []; drawRank(); });
+  document.addEventListener("change", e => { const f = e.target.closest("fieldset.q"); if (f) f.classList.remove("missing"); if (e.target.id === "consent") $("consentRow").classList.remove("missing"); });
+
+  $("postForm").innerHTML = `
+    <fieldset class="q" id="post1"><legend>Milyen volt a benyomásod a kérdőívről?</legend>
+      <div class="stars" id="stars">${[1, 2, 3, 4, 5].map(k => `<input type="radio" name="s1" id="s1v${k}" value="${k}"><label for="s1v${k}" aria-label="${k} csillag">★</label>`).join("")}</div></fieldset>
+    <fieldset class="q" id="post2"><legend>Hajlandó lennél-e fizetni egy ilyen szolgáltatásért, ami az értékalapú döntésben segíti a pályádat?</legend>
+      <div class="opts">${PAY.map((t, k) => `<input type="radio" name="s2" id="s2v${k + 1}" value="${k + 1}"><label for="s2v${k + 1}">${esc(t)}</label>`).join("")}</div></fieldset>
+    <fieldset class="q"><legend>Milyen szolgáltatásra, információra lenne szükséged még a teszt kitöltésén felül az egyetemválasztási döntéshozatalban?</legend>
+      <textarea id="s3" maxlength="1000" aria-label="Milyen szolgáltatásra, információra lenne szükséged még?"></textarea></fieldset>
+    <fieldset class="q"><legend>Megjegyzés, javaslat</legend>
+      <textarea id="s4" maxlength="1000" aria-label="Megjegyzés, javaslat"></textarea></fieldset>`;
+  $("stars").addEventListener("change", () => { const v = radio("s1"); $("stars").querySelectorAll("label").forEach((l, i) => l.classList.toggle("lit", i < v)); });
+
+  // ---------- nézetek ----------
+  function view() {
+    const stage = !P || !P.pre ? 1 : !P.test ? 2 : !P.post ? 3 : 4;
+    ["scPre", "scTest", "scPost", "scDone"].forEach((id, i) => { $(id).hidden = i + 1 !== stage; });
+    [1, 2, 3].forEach(i => { $("st" + i).className = "step" + (i < stage ? " done" : i === stage ? " now" : ""); });
+    $("title").textContent = ["Egyetemválasztási kutatás", "Jöhet a teszt", "Záró kérdések", "Kész vagy!"][stage - 1];
+    $("resetBtn").hidden = stage === 1;
+    const g = (P && P.csoport) || URL_GROUP;
+    $("pill").hidden = !g && !(P && P.kod);
+    $("pill").innerHTML = [g ? `Csoport: <b>${esc(g)}</b>` : "", P && P.kod ? `Kitöltőkód: <b>${esc(P.kod)}</b>` : ""].filter(Boolean).join(" · ");
+    if (stage === 2) {
+      $("code1").textContent = P.kod || "–";
+      $("testTitle").textContent = P.justPre ? "Kész az első rész!" : "Üdv újra! Következik a teszt.";
+      $("toTest").href = testLink();
+    }
+    if (stage >= 3) { $("seeRes1").href = $("seeRes2").href = testLink("&eredmeny=1"); $("code2").textContent = P.kod || "–"; }
+    window.scrollTo(0, 0);
+  }
+
+  // ---------- 1. lépés mentése ----------
+  $("preBtn").addEventListener("click", () => {
+    const pre = { p1: radio("p1"), p2: radio("p2"), rank: rankOrder.length === PRE3.length ? PRE3.map((_, k) => rankOrder.indexOf(k) + 1) : null };
+    const miss = [];
+    if (!$("consent").checked) { $("consentRow").classList.add("missing"); miss.push("consentRow"); }
+    [["pre1", pre.p1], ["pre2", pre.p2], ["pre3", pre.rank]].forEach(([id, v]) => { if (v === null) { $(id).classList.add("missing"); miss.push(id); } });
+    if (miss.length) {
+      $("preErr").textContent = !$("consent").checked && miss.length === 1 ? "A folytatáshoz fogadd el a tájékoztatót." : "Kérjük, válaszolj minden kérdésre, és fogadd el a tájékoztatót. A hiányzókat pirossal jelöltük.";
+      $("preErr").hidden = false; $(miss[0]).scrollIntoView({ behavior: "smooth", block: "center" }); return;
+    }
+    $("preErr").hidden = true;
+    const id = newId(), group = URL_GROUP;
+    const done = kod => { P = { id, kod, csoport: group, consent: true, pre: true, test: false, post: false, justPre: true }; save(P); view(); };
+    if (!SCRIPT_URL) { done("DEMO1"); return; }
+    $("preBtn").disabled = true;
+    api.post({ action: "pre", id, csoport: group, pre }).then(j => {
+      $("preBtn").disabled = false;
+      if (!j.ok) throw new Error(j.error || "");
+      done(j.kod);
+    }).catch(err => { $("preBtn").disabled = false; $("preErr").textContent = (err && err.message) || "A mentés most nem sikerült. Ellenőrizd az internetkapcsolatot, és próbáld újra."; $("preErr").hidden = false; });
+  });
+
+  // ---------- 3. lépés mentése ----------
+  $("postBtn").addEventListener("click", () => {
+    const post = { stars: radio("s1"), pay: radio("s2"), need: $("s3").value, note: $("s4").value };
+    const miss = [["post1", post.stars], ["post2", post.pay]].filter(([, v]) => v === null).map(([id]) => id);
+    if (miss.length) { miss.forEach(id => $(id).classList.add("missing")); $("postErr").textContent = "Az első két kérdésre kérjük, válaszolj."; $("postErr").hidden = false; $(miss[0]).scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    $("postErr").hidden = true;
+    const done = () => { P.post = true; save(P); view(); };
+    if (!SCRIPT_URL) { done(); return; }
+    $("postBtn").disabled = true;
+    api.post({ action: "post", id: P.id, post }).then(j => { $("postBtn").disabled = false; if (!j.ok) throw new Error(j.error || ""); done(); })
+      .catch(err => { $("postBtn").disabled = false; $("postErr").textContent = (err && err.message) || "A mentés most nem sikerült. Próbáld újra."; $("postErr").hidden = false; });
+  });
+
+  // ---------- folytatás kitöltőkóddal ----------
+  $("restoreBtn").addEventListener("click", () => {
+    const kod = $("restoreCode").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    $("restoreErr").hidden = true;
+    if (!kod) return;
+    if (!SCRIPT_URL) { $("restoreErr").textContent = "Bemutató módban a kitöltőkód nem használható."; $("restoreErr").hidden = false; return; }
+    api.get({ action: "status", kod }).then(j => {
+      if (!j.ok) { $("restoreErr").textContent = "Ezt a kitöltőkódot nem találjuk. Ellenőrizd, és próbáld újra."; $("restoreErr").hidden = false; return; }
+      P = { id: j.id, kod: j.kod, csoport: j.csoport, consent: true, pre: j.pre, test: j.test, post: j.post, v: j.v || undefined };
+      save(P); view();
+    }).catch(() => { $("restoreErr").textContent = "Most nem érjük el a szervert. Próbáld újra."; $("restoreErr").hidden = false; });
+  });
+
+  // Megosztott eszköz: új kitöltő indítása
+  $("resetBtn").addEventListener("click", () => {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    P = null; rankOrder = []; drawRank();
+    document.querySelectorAll("input[type=radio], #consent").forEach(i => { i.checked = false; });
+    view();
+  });
+
+  if (!SCRIPT_URL) $("demoNote").hidden = false;
+  $("contactLine").textContent = "Kérdés esetén: " + CONTACT;
+  if (P) { delete P.justPre; }
+  view();
+})();
+</script>
+</body>
+</html>
