@@ -161,6 +161,9 @@ legend .n { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 
 .consent-body p { margin: 0; }
 .consent-check { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start; font-size: 14px; cursor: pointer; }
 .consent-check input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); }
+.backbtn { justify-self: start; text-decoration: none; margin-top: 6px; background: transparent; color: var(--accent); border: 1px solid var(--accent); font-size: 15px; padding: 10px 18px; }
+.next { border-color: var(--accent); }
+.next p { margin: 0; color: var(--ink-2); }
 .savestat { margin: -8px 0 0; font-size: 13px; color: var(--muted); min-height: 1em; }
 
 .report .lead { margin: 0; color: var(--ink-2); max-width: 62ch; }
@@ -404,6 +407,9 @@ footer { padding-block: 0 40px; }
     return el ? +el.value : null;
   });
   let isSample = false;
+  // A UniMatch kérdőívről érkezett (#unimatch): az eredmény után vissza tud lépni oda
+  const FROM_UNIMATCH = location.hash === "#unimatch";
+  const UNIMATCH_URL = "kutatas/#teszt-kesz";
   const update = () => {
     const a = answers(), done = a.filter(v => v !== null).length;
     $("prog").style.width = (done / 22 * 100) + "%";
@@ -747,6 +753,7 @@ footer { padding-block: 0 40px; }
           <div class="eyebrow">Az értékelésed</div>
           <h1>${g.name} vagy</h1>
           <div class="tag">${g.tag}</div>
+          ${FROM_UNIMATCH ? `<a class="btn backbtn" href="${UNIMATCH_URL}">Vissza a UniMatch kérdőívhez</a>` : ""}
         </div>
         <figure class="res-art"><img src="${g.img}" onerror="this.onerror=null;this.src=this.src.split('?')[0]+'?r='+Date.now()" alt="${esc(g.plural)}: három fiatal a típus jellegzetes öltözetében" width="640" height="800"></figure>
       </div>
@@ -793,6 +800,7 @@ footer { padding-block: 0 40px; }
           <span class="val">${s.pct}%</span></div>`).join("")}</div>
         <p class="method">A legközelebbi típus 100%, a legtávolabbi 0%. A másik két típus sávja azt mutatja, hol helyezkedik el a profilod a kettő között: minél hosszabb, annál közelebb állsz hozzá.</p>
       </div>
+      ${FROM_UNIMATCH ? `<div class="sheet next"><h3>Jöhetnek a záró kérdések</h3><p>Ha megnézted az eredményedet, lépj vissza a UniMatch kérdőívhez, és válaszolj a négy záró kérdésre.</p><a class="btn" href="${UNIMATCH_URL}" style="justify-self:start;text-decoration:none">Vissza a UniMatch kérdőívhez</a></div>` : ""}
       <div class="res-actions">
         <button type="button" class="btn secondary" id="editBtn">Válaszaim módosítása</button>
         <button type="button" class="btn" id="againBtn">Új kitöltés</button>

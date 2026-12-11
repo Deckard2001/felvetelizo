@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Egyetemválasztási kutatás</title>
+<title>UniMatch</title>
 <meta name="claude:search" content="Háromlépéses kutatási kérdőív diákoknak: rövid kérdések egy egyetemválasztási teszt előtt, a teszt kitöltése, majd záró kérdések. A kitöltés bármikor megszakítható, és ugyanazzal a QR-kóddal vagy egy rövid kitöltőkóddal folytatható. Előtte–utána (pre-post) kérdőív lépésjelzővel.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -101,8 +101,8 @@ footer { padding-block: 0 40px; }
 </head>
 <body>
 <header class="top wrap">
-  <div class="eyebrow">Egyetemválasztási kutatás</div>
-  <h1 id="title">Egyetemválasztási kutatás</h1>
+  <div class="eyebrow">UniMatch</div>
+  <h1 id="title">UniMatch</h1>
   <div class="steps" aria-label="A kutatás lépései">
     <div class="step" id="st1"><i></i>1. Rövid kérdések</div>
     <div class="step" id="st2"><i></i>2. A teszt</div>
@@ -115,7 +115,7 @@ footer { padding-block: 0 40px; }
   <!-- 1. Kitöltés előtti kérdőív -->
   <section id="scPre" hidden style="display:grid;gap:18px">
     <div class="sheet">
-      <p class="lead">A kutatás három részből áll: most három rövid kérdés jön, utána kitöltöd a <i>Milyen felvételiző vagy?</i> tesztet (kb. 4 perc), a végén pedig négy záró kérdés vár. Bármikor bezárhatod az oldalt: ha újra beolvasod ugyanazt a QR-kódot, ott folytathatod, ahol abbahagytad.</p>
+      <p class="lead">A játék három részből áll: most három rövid kérdés jön, utána kitöltöd a <i>Milyen felvételiző vagy?</i> tesztet (kb. 4 perc), a végén pedig négy záró kérdés vár. Bármikor bezárhatod az oldalt: ha újra beolvasod ugyanazt a QR-kódot, ott folytathatod, ahol abbahagytad.</p>
       <div class="consent">
         <details>
           <summary>Tájékoztató az adatkezelésről</summary>
@@ -145,9 +145,9 @@ footer { padding-block: 0 40px; }
   <!-- 2. A teszt következik -->
   <section class="sheet" id="scTest" hidden>
     <h2 id="testTitle">Kész az első rész!</h2>
-    <p class="lead">Most töltsd ki a <i>Milyen felvételiző vagy?</i> tesztet (22 állítás, kb. 4 perc). Ha végeztél, gyere vissza ide, vagy olvasd be újra ugyanazt a QR-kódot, és jönnek a záró kérdések.</p>
+    <p class="lead">Most töltsd ki a <i>Milyen felvételiző vagy?</i> tesztet (22 állítás, kb. 4 perc). Ha végeztél, az eredményoldal alján egy gombbal visszajössz ide a záró kérdésekhez. Ha közben bezárod az oldalt, olvasd be újra ugyanazt a QR-kódot.</p>
     <div class="codebox"><span class="muted">A kitöltőkódod</span><span class="code" id="code1"></span><span class="muted">Írd fel vagy fotózd le. Akkor kell, ha másik telefonról vagy böngészőből folytatnád.</span></div>
-    <a class="btn" id="toTest" href="#" target="_blank" rel="noopener">Megnyitom a tesztet</a>
+    <a class="btn" id="toTest" href="#">Megnyitom a tesztet</a>
     <button type="button" class="btn secondary" id="testDoneBtn">Kitöltöttem a tesztet, jöhetnek a záró kérdések</button>
     <div class="err" id="testErr" hidden></div>
   </section>
@@ -156,7 +156,6 @@ footer { padding-block: 0 40px; }
   <section id="scPost" hidden style="display:grid;gap:18px">
     <div class="sheet">
       <h2>Utolsó lépés: négy záró kérdés</h2>
-      <p class="lead">Már csak ennyi van hátra. Köszönjük, hogy segítesz!</p>
     </div>
     <div id="postForm" style="display:grid;gap:14px"></div>
     <div style="display:grid;gap:10px">
@@ -185,7 +184,7 @@ footer { padding-block: 0 40px; }
   const CONTACT = "";   // pl. "Kollár Dávid, …, nev@example.com"; üresen a sor nem jelenik meg
   const APP_VER = "2026-12-pilot";
   // A teszt címe, ezt nyitja meg a 2. lépés gombja
-  const TEST_URL = "https://deckard2001.github.io/felvetelizo/";
+  const TEST_URL = "https://deckard2001.github.io/felvetelizo/#unimatch";   // a #unimatch jelzi a tesztnek, hogy innen jött a diák
   // =======================
 
   const PRE1 = ["Egyáltalán nem tudom.", "Inkább bizonytalan vagyok.", "Van már néhány ötletem.", "Elég jól tudom.", "Nagyon jól tudom.", "Jelenleg nem tervezek magyarországi egyetemen továbbtanulni."];
@@ -375,6 +374,10 @@ footer { padding-block: 0 40px; }
   if (!SCRIPT_URL) $("demoNote").hidden = false;
   if (CONTACT) $("contactLine").textContent = "Kérdés esetén: " + CONTACT; else $("contactLine").hidden = true;
   if (P) { delete P.justPre; }
+  if (location.hash === "#teszt-kesz") {
+    if (P && P.pre && !P.test) { P.test = true; save(P); send("testdone"); }
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+  }
   view();
   outbox.start();
 })();
