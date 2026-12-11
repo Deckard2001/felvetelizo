@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Milyen felvételiző vagy?</title>
-<meta name="description" content="Töltsd ki a 22 állítást, és megtudod, melyik felvételiző típushoz tartozol, mi a legfontosabb neked az egyetemválasztásnál, és mely magyarországi egyetemek kommunikációja illik hozzád leginkább.">
+<meta name="description" content="Töltsd ki a 22 állítást, és megtudod, melyik felvételiző típushoz tartozol, mi a legfontosabb neked az egyetemválasztásnál, és mennyire szól rólad egy általad választott egyetem márkaígérete.">
 <meta property="og:title" content="Milyen felvételiző vagy?">
-<meta property="og:description" content="22 állítás, 4 felvételiző típus, a hozzád leginkább illő magyarországi egyetemek.">
+<meta property="og:description" content="22 állítás, 4 felvételiző típus és illeszkedési jelentés a magyarországi egyetemekhez.">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,6 +41,7 @@
   --g1: #5b9cf0; --g2: #f0716f; --g3: #3cc994; --g4: #f0b43a; color-scheme: dark;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55; }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
 .wrap { max-width: 760px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
@@ -145,6 +146,59 @@ legend .n { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 
 .ush b { color: var(--ink); font-weight: 600; }
 .uweb { font-size: 13px; color: var(--accent); text-decoration: none; justify-self: start; }
 .uweb:hover { text-decoration: underline; }
+.grouppill { justify-self: start; font-size: 13.5px; color: var(--ink-2); background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; }
+.grouppill b { color: var(--ink); }
+.grouppill span { color: var(--muted); }
+.grouppill.bad { border-color: var(--warn); color: var(--warn); border-radius: 10px; }
+.nosave { font-size: 13.5px; color: var(--muted) !important; }
+.consent { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; display: grid; gap: 10px; max-width: 70ch; }
+.consent summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--accent); }
+.consent-body { display: grid; gap: 8px; padding-top: 8px; font-size: 13.5px; color: var(--ink-2); }
+.consent-body p { margin: 0; }
+.consent-check { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start; font-size: 14px; cursor: pointer; }
+.consent-check input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); }
+.savestat { margin: -8px 0 0; font-size: 13px; color: var(--muted); min-height: 1em; }
+
+.report .lead { margin: 0; color: var(--ink-2); max-width: 62ch; }
+.unisel { font: inherit; font-size: 15px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 11px 12px; width: 100%; max-width: 520px; }
+.unisel:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#report { display: grid; gap: 16px; }
+#report:empty { display: none; }
+.rhead { display: grid; gap: 4px; padding-top: 6px; border-top: 1px solid var(--line); padding-block-start: 18px; }
+.rname { font-family: var(--font-display); font-weight: 700; font-size: 21px; line-height: 1.25; }
+.rhead .um { font-size: 13.5px; color: var(--muted); }
+.rsum { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; }
+.rbig { font-family: var(--font-display); font-size: 22px; color: var(--ink-2); white-space: nowrap; }
+.rbig b { font-size: 44px; color: var(--gc); line-height: 1; }
+.rsum p { margin: 0; color: var(--ink-2); }
+.matrix { display: flex; flex-wrap: wrap; gap: 6px; }
+.mcell { font-size: 13px; padding: 6px 11px; border-radius: 999px; border: 1.5px solid transparent; line-height: 1.2; }
+.mcell.meet, .mlegend i.meet { background: var(--gc); color: #fff; border-color: var(--gc); }
+.mcell.gap, .mlegend i.gap { background: transparent; color: var(--ink); border: 1.5px dashed var(--gc); }
+.mcell.extra, .mlegend i.extra { background: var(--track); color: var(--ink-2); border-color: var(--muted); }
+.mcell.none, .mlegend i.none { background: transparent; color: var(--muted); border-color: var(--line); }
+.mlegend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--ink-2); }
+.mlegend span { display: inline-flex; align-items: center; gap: 6px; }
+.mlegend i { display: inline-block; width: 18px; height: 12px; border-radius: 6px; border: 1.5px solid transparent; }
+.locked { border: 1px solid var(--line); border-radius: 10px; padding: 16px clamp(14px, 3vw, 20px) 18px; display: grid; gap: 16px; background: var(--bg); }
+.lockbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-family: var(--font-display); font-size: 16px; }
+.lockic { font-size: 15px; }
+.badge { font-family: var(--font-body); font-size: 12px; font-weight: 600; color: var(--gc); border: 1px solid var(--gc); border-radius: 999px; padding: 2px 10px; }
+.rquote { margin: 0; padding: 4px 0 4px 14px; border-left: 3px solid var(--gc); font-size: 16px; line-height: 1.45; display: grid; gap: 4px; }
+.rquote cite { font-style: normal; font-size: 12.5px; color: var(--muted); }
+.rsec { display: grid; gap: 8px; }
+.rsec h4, .rnote h4 { margin: 0; font-size: 14.5px; font-family: var(--font-display); }
+.rsec ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.rsec li { display: grid; gap: 2px; padding: 10px 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; font-size: 14px; }
+.rsec.meet li { border-left: 4px solid var(--gc); }
+.rsec.gap li { border-left: 4px dashed var(--gc); }
+.rsec.extra li { border-left: 4px solid var(--muted); }
+.rsec .seek { font-size: 13px; color: var(--ink-2); }
+.rsec .chan { font-size: 12.5px; color: var(--muted); }
+.rsec .ask { font-size: 13.5px; color: var(--ink); margin-top: 4px; }
+.rsec .sub, .rsec .empty { margin: 0; font-size: 13.5px; color: var(--ink-2); }
+.rnote { display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
+.rnote p { margin: 0; max-width: 72ch; }
 .method { font-size: 13px; color: var(--muted); max-width: 70ch; margin: 0; }
 footer { padding-block: 0 40px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
@@ -197,7 +251,22 @@ footer { padding-block: 0 40px; }
 <header class="intro wrap">
   <div class="eyebrow">Egyetemválasztási kérdőív · 22 állítás · kb. 4 perc</div>
   <h1>Milyen felvételiző vagy?</h1>
-  <p>Jelöld meg, mennyire értesz egyet az alábbi állításokkal arról, milyen egyetemet keresel. Ha minden kérdésre válaszoltál, külön oldalon megkapod az értékelést: melyik felvételizőtípushoz állsz a legközelebb, és mi a fontosabb, mi a kevésbé fontos számodra. A válaszaidat nem mentjük el, mindent a saját böngésződ számol ki.</p>
+  <p>Jelöld meg, mennyire értesz egyet az alábbi állításokkal arról, milyen egyetemet keresel. Ha minden kérdésre válaszoltál, külön oldalon megkapod az értékelést: melyik felvételizőtípushoz állsz a legközelebb, mi a fontosabb és mi a kevésbé fontos számodra, és hogyan illeszkedik egy általad választott egyetem kommunikációja ahhoz, amit keresel.</p>
+  <div class="grouppill" id="groupPill" hidden></div>
+  <div class="consent" id="consentBox" hidden>
+    <details>
+      <summary>Tájékoztató az adatkezelésről</summary>
+      <div class="consent-body">
+        <p>A kérdőív a <i>Milyen felvételiző vagy?</i> kutatás része. A kitöltés önkéntes, bármikor abbahagyhatod, és az értékelést akkor is megkapod, ha nem járulsz hozzá a válaszaid rögzítéséhez.</p>
+        <p>Ha hozzájárulsz, névtelenül rögzítjük a 22 állításra adott válaszaidat, a besorolásod eredményét, a kitöltés idejét, és ha osztályoddal vagy csoportoddal töltöd ki, a csoport kódját. Nevet, e-mail-címet vagy más olyan adatot, amely alapján azonosítani lehetne téged, nem kérünk és nem tárolunk.</p>
+        <p>A csoport oktatója a csoport összesített eredményét látja, név nélkül. Az adatokat kizárólag tudományos kutatásra és oktatási célra használjuk, harmadik félnek nem adjuk át, és csak összesítve, név nélkül tesszük közzé. Mivel a válaszok névtelenek, utólag nem tudjuk őket egyenként visszakeresni és törölni.</p>
+        <p>Ha még nem töltötted be a 16. életévedet, csak akkor járulj hozzá a rögzítéshez, ha a szüleid is beleegyeztek.</p>
+        <p id="contactLine"></p>
+      </div>
+    </details>
+    <label class="consent-check"><input type="checkbox" id="consent"> <span>Elolvastam a tájékoztatót, és hozzájárulok, hogy a válaszaimat névtelenül, kutatási célra rögzítsék.</span></label>
+  </div>
+  <p class="nosave" id="noSave">A válaszaidat nem mentjük el, mindent a saját böngésződ számol ki.</p>
 </header>
 
 <div class="bar" id="bar">
@@ -227,6 +296,14 @@ footer { padding-block: 0 40px; }
 
 <script>
 (() => {
+  // ===== Beállítások =====
+  // Az Apps Script webalkalmazás URL-je (…/exec). Üresen hagyva semmit nem küldünk sehova.
+  const SCRIPT_URL = "";
+  // Kapcsolattartó a tájékoztatóban (név, intézmény, e-mail-cím).
+  const CONTACT = "[kutató neve, intézménye és e-mail-címe]";
+  const APP_VER = "2026-12-pilot";
+  // =======================
+
   const DOMAINS = [
     ["Oktatás", [
       "Az oktatásnak a diákok egész (lelki és szellemi) fejlődését kell szolgálnia, nem csak az akadémiai teljesítményt.",
@@ -328,11 +405,105 @@ footer { padding-block: 0 40px; }
   };
   $("quiz").addEventListener("change", () => { isSample = false; update(); });
 
+  // ----- Csoportkód, tájékoztató, adatküldés -----
+  const params = new URLSearchParams(location.search);
+  const GROUP = (params.get("csoport") || params.get("c") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
+  const newId = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "id-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+  let fillId = newId();
+  if (SCRIPT_URL) {
+    $("consentBox").hidden = false;
+    $("noSave").hidden = true;
+    $("contactLine").textContent = "Kérdés esetén: " + CONTACT;
+  }
+  if (GROUP) {
+    const pill = $("groupPill");
+    pill.hidden = false;
+    pill.innerHTML = `Csoportkód: <b>${esc(GROUP)}</b>`;
+    if (SCRIPT_URL) {
+      fetch(`${SCRIPT_URL}?action=check&csoport=${encodeURIComponent(GROUP)}`).then(r => r.json()).then(j => {
+        pill.innerHTML = j.ok
+          ? `Csoport: <b>${esc(j.nev || GROUP)}</b> <span>(${esc(GROUP)})</span>`
+          : `A(z) <b>${esc(GROUP)}</b> csoportkódot nem találjuk. A kitöltés így is működik, de a válaszaid nem kerülnek csoporthoz.`;
+        if (!j.ok) pill.classList.add("bad");
+      }).catch(() => {});
+    }
+  }
+  function sendResult(raw, best) {
+    if (!SCRIPT_URL || isSample || !$("consent").checked) return Promise.resolve("off");
+    const body = JSON.stringify({ action: "submit", csoport: GROUP, id: fillId, v: raw, tipus: best + 1, ver: APP_VER });
+    return fetch(SCRIPT_URL, { method: "POST", body }).then(r => r.json()).then(j => j.ok ? "ok" : "err").catch(() => "err");
+  }
+
+  // ----- Illeszkedési jelentés -----
+  const ASK = [
+    "Hogyan kapcsolódik az elmélet a gyakorlathoz a képzésben? Mennyi a gyakorlati óra, és figyelnek-e a hallgatók személyes fejlődésére is?",
+    "Mekkorák a csoportok, mennyire könnyű elérni az oktatókat, és kik tanítanak az első évben?",
+    "Hány partneregyeteme van a karnak, és a hallgatók mekkora része megy ki Erasmusszal vagy más ösztöndíjjal?",
+    "Milyen a város diákszemmel: lakhatás, közlekedés, kulturális és sportolási lehetőségek? Mennyibe kerül egy hónap?",
+    "Milyen laborokkal, eszközökkel dolgoznak a hallgatók, és hogyan használják az oktatásban a digitális eszközöket és a mesterséges intelligenciát?",
+    "Milyen környezetvédelmi vagy közösségi programokba kapcsolódhatnak be a hallgatók?",
+    "Milyen támogatást kapnak a határon túli, kisebbségi vagy hátrányos helyzetű hallgatók?",
+    "Milyen hallgatói szervezetek működnek, és van-e mentorprogram az elsőéveseknek?",
+    "Hol helyezkednek el a végzettek? Beszélhetek-e jelenlegi hallgatókkal vagy volt diákokkal?",
+    "Milyen hagyományai, közösségi eseményei vannak az egyetemnek, és mitől más, mint a többi?",
+    "Milyen vállalatokkal dolgozik együtt a kar, és hogyan segít a karrieriroda a gyakorlati hely és az első állás megtalálásában?"
+  ];
+  const where = rep => {
+    const s = (rep.src || "").toLowerCase().startsWith("fel") ? "a felvételizőknek szóló oldalán" : "a főoldalán";
+    const k = (rep.kind || "").toLowerCase();
+    const kind = k.includes("köszöntő") ? "köszöntő, küldetésnyilatkozat" : k.includes("miért") ? "„Miért válassz minket?” szöveg" : k.includes("bemutató") ? "bemutatkozó szöveg" : "";
+    return s + (kind ? ` (${kind})` : "");
+  };
+  const channel = (rep, k) => rep.t[k] === "1" && rep.i[k] === "1" ? "szövegben és képen is" : rep.t[k] === "1" ? "a szövegben" : "a képi anyagban";
+  const seeks = k => `${SHORT[2 * k]} · ${SHORT[2 * k + 1]}`;
+
+  function reportHtml(ui, dc) {
+    const u = UNIS[ui], rep = UNIREP[ui];
+    const says = k => rep.t[k] === "1" || rep.i[k] === "1";
+    const ord = dc.map((v, k) => k).sort((a, b) => dc[b] - dc[a]);
+    const imp = ord.filter(k => dc[k] > 0), rest = ord.filter(k => dc[k] <= 0);
+    const meet = imp.filter(says), gap = imp.filter(k => !says(k)), extra = rest.filter(says);
+    const cell = k => {
+      const st = dc[k] > 0 ? (says(k) ? "meet" : "gap") : (says(k) ? "extra" : "none");
+      const lab = { meet: "találkozás", gap: "hiányzik az ígéretből", extra: "az egyetem hangsúlyozza", none: "egyik félnek sem hangsúlyos" }[st];
+      return `<div class="mcell ${st}" title="${esc(DOMAINS[k][0])}: ${lab}"><span>${esc(DOMAINS[k][0])}</span></div>`;
+    };
+    const item = (k, extraHtml) => `<li><b>${esc(DOMAINS[k][0])}</b><span class="seek">${esc(seeks(k))}</span>${extraHtml || ""}</li>`;
+    const link = rep.url || u.w;
+    return `
+      <div class="rhead">
+        <div class="rname">${esc(u.n)}</div>
+        <div class="um">${esc(u.c)} · ${esc(u.t)}${link ? ` · <a class="uweb" href="${esc(link)}" target="_blank" rel="noopener">Az ígéret forrása ↗</a>` : ""}</div>
+      </div>
+      <div class="rsum">
+        <div class="rbig"><b>${meet.length}</b> / ${imp.length}</div>
+        <p>A számodra az átlagosnál fontosabb ${imp.length} szempontból <b>${meet.length}</b> szerepel az egyetem márkaígéretében.</p>
+      </div>
+      <div class="matrix" aria-label="A 11 dimenzió, a számodra legfontosabbtól a legkevésbé fontosig">${ord.map(cell).join("")}</div>
+      <div class="mlegend"><span><i class="meet"></i>Találkozás</span><span><i class="gap"></i>Fontos neked, de nincs az ígéretben</span><span><i class="extra"></i>Az egyetem hangsúlyozza, neked kevésbé fontos</span><span><i class="none"></i>Egyik félnek sem hangsúlyos</span></div>
+      <p class="method">A sorrend balról jobbra: a számodra legfontosabb szemponttól a legkevésbé fontosig.</p>
+      <div class="locked">
+        <div class="lockbar"><span class="lockic" aria-hidden="true">🔒</span><b>Részletes jelentés</b><span class="badge">A próbaidőszakban ingyenes</span></div>
+        ${rep.q ? `<blockquote class="rquote">„${esc(rep.q)}”<cite>Az egyetem fő üzenete</cite></blockquote>` : ""}
+        <div class="rsec meet"><h4>Ahol találkoztok</h4>${meet.length ? `<ul>${meet.map(k => item(k, `<span class="chan">Az ígéretben: ${channel(rep, k)}</span>`)).join("")}</ul>` : `<p class="empty">A számodra fontos szempontok közül egyik sem szerepel az egyetem márkaígéretében.</p>`}</div>
+        <div class="rsec gap"><h4>Amit keresel, de az ígéretben nem szerepel</h4>${gap.length ? `<p class="sub">Ezekre érdemes rákérdezni a nyílt napon vagy a hallgatóknál:</p><ul>${gap.map(k => item(k, `<span class="ask">Kérdezd meg: ${esc(ASK[k])}</span>`)).join("")}</ul>` : `<p class="empty">Minden, ami neked fontos, megjelenik az egyetem márkaígéretében.</p>`}</div>
+        <div class="rsec extra"><h4>Amit az egyetem hangsúlyoz, de neked kevésbé fontos</h4>${extra.length ? `<ul>${extra.map(k => `<li><b>${esc(DOMAINS[k][0])}</b><span class="chan">Az ígéretben: ${channel(rep, k)}</span></li>`).join("")}</ul>` : `<p class="empty">Az egyetem nem hangsúlyoz olyat, ami neked kevésbé fontos.</p>`}</div>
+        <div class="rnote">
+          <h4>Mit mutat ez a jelentés, és mit nem?</h4>
+          <p>A jelentés kommunikációs illeszkedést mutat: azt, hogy az egyetem saját márkaígérete (${esc(where(rep))}) mennyire szól azokról a szempontokról, amelyek neked fontosak. Minden dimenziónál azt rögzítettük, hogy megjelenik-e a szövegben vagy a képi anyagban.</p>
+          <p>Ha valami „nem szerepel az ígéretben”, az csak annyit jelent, hogy ebben a szövegben nem jelent meg, és nem azt, hogy az egyetem nem kínálja. A jelentés nem minősíti az egyetemet és a képzést. A pontos tájékozódáshoz nézd meg a kar honlapját, és kérdezz a nyílt napon.</p>
+        </div>
+      </div>`;
+  }
+
   // Magyarországi egyetemek márkakommunikációs profilja (11 dimenzió, standardizált, centrált, egységnyi hosszú)
   const UNIS = [{"n":"Állatorvostudományi Egyetem","c":"Budapest","t":"állami / alapítványi","w":"https://univet.hu/hu","p":[-0.262,0.677,0.078,-0.08,-0.24,-0.168,-0.213,-0.418,0.122,0.332,0.172]},{"n":"Andrássy Gyula Budapesti Német Nyelvű Egyetem","c":"Budapest","t":"állami / alapítványi","w":"https://www.andrassyuni.eu/","p":[0.169,-0.26,0.028,-0.139,0.163,-0.231,0.688,0.236,0.074,-0.322,-0.406]},{"n":"Budapesti Gazdasági Egyetem","c":"Budapest","t":"állami / alapítványi","w":"https://uni-bge.hu/","p":[-0.186,-0.104,0.738,0.039,-0.159,-0.07,-0.125,0.48,-0.16,-0.177,-0.276]},{"n":"Bhaktivedanta Hittudományi Főiskola","c":"Budapest","t":"magán","w":"https://www.bhf.hu/","p":[-0.25,-0.166,-0.333,0.445,-0.222,-0.131,0.392,0.429,-0.223,-0.24,0.298]},{"n":"Brenner János Hittudományi Főiskola","c":"Győr","t":"egyházi","w":"http://bjhf.hu/","p":[-0.188,-0.115,-0.26,0.011,-0.164,0.62,-0.134,-0.36,-0.164,0.464,0.288]},{"n":"Budapesti Cirkuszművészeti és Kortárstánc Főiskola","c":"Budapest","t":"állami / alapítványi","w":"https://bcdc.hu/","p":[0.56,-0.193,0.312,0.019,-0.275,-0.142,-0.225,0.036,-0.276,-0.302,0.486]},{"n":"Budapesti Műszaki és Gazdaságtudományi Egyetem","c":"Budapest","t":"állami / alapítványi","w":"https://www.bme.hu/","p":[0.163,-0.327,0.002,-0.189,0.694,-0.294,-0.348,-0.178,0.055,0.307,0.115]},{"n":"Baptista Teológiai Akadémia","c":"Budapest","t":"egyházi","w":"https://www.bta.hu/","p":[-0.137,0.358,-0.201,-0.321,-0.115,-0.044,-0.088,-0.291,0.598,0.448,-0.208]},{"n":"Budapesti Corvinus Egyetem","c":"Budapest","t":"állami / alapítványi","w":"https://www.uni-corvinus.hu/","p":[0.245,-0.213,0.095,0.331,-0.263,-0.182,-0.233,0.317,0.552,-0.279,-0.369]},{"n":"Debreceni Egyetem","c":"Debrecen","t":"állami / alapítványi","w":"https://unideb.hu/","p":[0.033,-0.333,0.276,0.101,0.429,-0.309,0.475,0.09,-0.373,-0.386,-0.003]},{"n":"Debreceni Református Hittudományi Egyetem","c":"Debrecen","t":"egyházi","w":"https://drhe.hu/","p":[0.539,-0.084,-0.286,0.656,-0.153,-0.042,-0.111,0.105,-0.153,-0.175,-0.296]},{"n":"Dunaújvárosi Egyetem","c":"Dunaújváros","t":"állami / alapítványi","w":"https://www.uniduna.hu/","p":[-0.238,-0.137,0.281,0.603,0.478,-0.095,-0.163,0.053,-0.206,-0.227,-0.349]},{"n":"Eszterházy Károly Katolikus Egyetem","c":"Eger","t":"egyházi","w":"https://uni-eszterhazy.hu/","p":[0.42,-0.113,-0.286,0.519,-0.172,-0.078,-0.136,0.503,-0.172,-0.191,-0.295]},{"n":"Eötvös Loránd Tudományegyetem","c":"Budapest","t":"állami / alapítványi","w":"https://www.elte.hu/","p":[0.297,-0.244,0.119,-0.092,0.29,-0.208,-0.267,0.382,-0.304,0.457,-0.429]},{"n":"Gábor Dénes Főiskola","c":"Budapest","t":"állami / alapítványi","w":"https://gde.hu/","p":[-0.1,0.0,-0.199,-0.383,0.607,0.041,-0.026,-0.337,-0.068,-0.089,0.554]},{"n":"IBS Nemzetközi Üzleti Főiskola","c":"Szeged","t":"magán","w":"https://www.ibs-b.hu/en/","p":[-0.143,0.559,0.332,-0.404,-0.112,-0.012,-0.074,-0.362,-0.113,-0.133,0.463]},{"n":"Kodolányi János Egyetem","c":"Budapest","t":"magán","w":"https://www.kodolanyi.hu//","p":[0.146,-0.354,0.479,0.239,0.139,-0.321,0.187,0.224,-0.41,-0.427,0.097]},{"n":"Károli Gáspár Református Egyetem","c":"Budapest","t":"egyházi","w":"https://portal.kre.hu/","p":[0.493,-0.14,0.285,0.039,-0.209,-0.097,-0.167,0.592,-0.21,-0.231,-0.355]},{"n":"Magyar Agrár- és Élettudományi Egyetem","c":"Budapest","t":"állami / alapítványi","w":"https://uni-mate.hu/","p":[-0.266,0.66,0.069,-0.087,0.196,-0.173,-0.217,-0.42,-0.245,0.32,0.162]},{"n":"Miskolci Egyetem","c":"Miskolc","t":"állami / alapítványi","w":"https://www.uni-miskolc.hu/","p":[-0.566,0.599,0.105,-0.33,0.211,-0.098,0.243,-0.019,-0.158,-0.169,0.182]},{"n":"Budapesti Metropolitan Egyetem","c":"Budapest","t":"magán","w":"http://www.metropolitan.hu/","p":[-0.362,-0.242,0.249,-0.036,0.48,-0.193,-0.274,-0.02,0.328,-0.349,0.418]},{"n":"Milton Friedman Egyetem","c":"Budapest","t":"magán","w":"https://uni-milton.hu/","p":[0.34,-0.205,0.161,-0.544,0.333,-0.168,0.385,-0.039,-0.265,-0.284,0.286]},{"n":"Magyar Képzőművészeti Egyetem","c":"Budapest","t":"állami / alapítványi","w":"https://www.mke.hu/","p":[-0.142,0.53,-0.23,0.1,-0.113,-0.017,-0.077,-0.351,-0.113,0.652,-0.238]},{"n":"Moholy-Nagy Művészeti Egyetem","c":"Budapest","t":"állami / alapítványi","w":"https://mome.hu/hu/","p":[0.244,-0.2,0.539,0.327,0.238,-0.171,-0.219,-0.444,-0.249,-0.265,0.2]},{"n":"Magyar Testnevelési és Sporttudományi Egyetem","c":"Budapest","t":"állami / alapítványi","w":"https://tf.hu/","p":[-0.129,0.366,-0.194,-0.314,-0.108,0.596,-0.081,-0.284,-0.108,0.456,-0.2]},{"n":"Neumann János Egyetem","c":"Kecskemét","t":"állami / alapítványi","w":"https://nje.hu/","p":[-0.224,0.639,-0.337,0.087,-0.187,-0.063,-0.14,0.103,-0.187,-0.211,0.521]},{"n":"Nemzeti Közszolgálati Egyetem","c":"Budapest","t":"állami / alapítványi","w":"https://www.uni-nke.hu/","p":[-0.279,-0.134,0.463,0.117,-0.231,-0.074,-0.172,0.137,-0.232,-0.263,0.668]},{"n":"Óbudai Egyetem","c":"Budapest","t":"állami / alapítványi","w":"https://uni-obuda.hu/","p":[0.329,-0.234,0.144,0.434,-0.296,-0.196,-0.258,0.417,-0.296,-0.316,0.273]},{"n":"Pannon Egyetem","c":"Veszprém","t":"állami / alapítványi","w":"https://uni-pannon.hu//","p":[-0.071,-0.36,0.121,-0.017,0.242,0.571,0.278,-0.026,0.122,-0.402,-0.459]},{"n":"Pécsi Püspöki Hittudományi Főiskola","c":"Pécs","t":"egyházi","w":"https://pphf.hu/","p":[-0.14,-0.066,-0.213,0.063,-0.116,0.685,-0.085,-0.315,-0.116,0.525,-0.221]},{"n":"Pázmány Péter Katolikus Egyetem","c":"Budapest","t":"egyházi","w":"https://www.ppke.hu/","p":[0.364,-0.15,0.195,-0.47,0.358,-0.116,-0.172,0.006,-0.207,0.516,-0.325]},{"n":"Pécsi Tudományegyetem","c":"Pécs","t":"állami / alapítványi","w":"https://pte.hu/hu","p":[0.252,-0.268,0.081,0.349,-0.325,-0.233,-0.29,0.333,0.137,0.406,-0.445]},{"n":"Semmelweis Egyetem","c":"Budapest","t":"állami / alapítványi","w":"https://semmelweis.hu/","p":[-0.512,0.069,-0.073,-0.204,0.021,0.098,0.05,-0.171,0.799,0.005,-0.08]},{"n":"Soproni Egyetem","c":"Sopron","t":"állami / alapítványi","w":"https://www.uni-sopron.hu/kezdolap","p":[-0.188,-0.115,-0.26,0.011,-0.164,0.62,-0.134,-0.36,-0.164,0.464,0.288]},{"n":"Sárospataki Református Teológiai Akadémia","c":"Sárospatak","t":"egyházi","w":"https://srta.hu/kezdolap/","p":[-0.037,0.178,-0.248,-0.641,0.034,0.266,0.122,0.577,0.032,-0.013,-0.27]},{"n":"Sapientia Szerzetesi Hittudományi Főiskola","c":"Budapest","t":"egyházi","w":"https://sapientia.hu/","p":[-0.173,0.691,-0.233,-0.006,-0.153,-0.086,0.294,-0.317,-0.153,0.374,-0.239]},{"n":"Színház- és Filmművészeti Egyetem","c":"Budapest","t":"állami / alapítványi","w":"https://szfe.hu/","p":[0.148,-0.222,-0.342,0.217,-0.263,-0.197,-0.238,0.206,0.395,-0.276,0.571]},{"n":"Szegedi Tudományegyetem","c":"Szeged","t":"állami / alapítványi","w":"https://u-szeged.hu/","p":[0.273,-0.163,-0.305,0.355,-0.211,-0.134,-0.182,0.341,0.565,-0.227,-0.312]},{"n":"Tokaj-Hegyalja Egyetem","c":"Sárospatak","t":"állami / alapítványi","w":"https://unithe.hu/","p":[-0.166,0.08,-0.409,0.505,-0.086,0.181,0.015,0.538,-0.087,-0.139,-0.433]},{"n":"A Tan Kapuja Buddhista Főiskola","c":"Budapest","t":"egyházi","w":"https://www.tkbf.hu/","p":[0.392,-0.1,-0.26,-0.407,-0.154,-0.067,0.433,0.049,-0.155,0.537,-0.268]},{"n":"Tomori Pál Főiskola","c":"Budapest","t":"magán","w":"http://www.tpfk.hu/","p":[0.188,-0.252,-0.395,-0.128,-0.3,0.471,0.224,-0.118,0.482,-0.316,0.144]},{"n":"Wesley János Lelkészképző Főiskola","c":"Budapest","t":"egyházi","w":"https://wesley.hu/","p":[-0.244,-0.148,0.247,-0.514,-0.212,-0.108,0.489,0.031,0.31,-0.233,0.382]},{"n":"Wekerle Sándor Üzleti Főiskola","c":"Budapest","t":"magán","w":"https://wsuf.hu/hu/","p":[-0.245,-0.113,-0.374,0.113,-0.202,-0.059,-0.148,0.131,0.514,-0.23,0.612]}];
 
   // Egyetemek MDS-tere (metrikus SMACOF, korrelációs távolság, 43 egyetem); ref: átlagos rendezett távolságprofil az ordinális elhelyezéshez
   const UMDS = {"xy":[[-1.065,0.23],[0.611,-0.158],[1.025,-0.018],[0.483,0.173],[-0.792,-0.568],[0.621,0.657],[-0.135,0.726],[-0.957,-0.156],[0.818,-0.461],[0.87,0.623],[0.799,-0.715],[1.073,0.169],[0.86,-0.617],[0.198,-1.021],[-0.507,0.931],[-0.77,0.787],[0.938,0.499],[1.005,-0.326],[-1.033,0.379],[-0.833,0.666],[0.031,1.02],[0.241,1.029],[-1.064,-0.333],[0.643,0.877],[-0.974,-0.574],[-0.622,0.523],[0.365,0.871],[0.874,0.211],[0.164,-0.461],[-0.742,-0.795],[-0.137,-1.016],[0.517,-0.961],[-0.679,0.09],[-0.792,-0.568],[-0.243,-0.736],[-1.112,-0.106],[0.197,0.355],[0.629,-0.626],[0.428,-0.787],[-0.349,-1.007],[-0.196,-0.214],[-0.234,1.008],[-0.152,0.401]],"ab":["ÁTE","Andrássy","BGE","BHF","Brenner","BCKF","BME","BTA","Corvinus","DE","DRHE","DUE","EKKE","ELTE","GDF","IBS","KJE","KRE","MATE","ME","METU","Milton","MKE","MOME","TF","NJE","NKE","ÓE","PE","PPHF","PPKE","PTE","SE","SOE","SRTA","SSZHF","SZFE","SZTE","THE","TKBF","TPF","WJLF","WSÜF"],"ref":[0.3467,0.6934,0.8789,0.928,0.9911,1.0437,1.0864,1.1235,1.1561,1.1872,1.2213,1.2446,1.2655,1.29,1.3078,1.3272,1.3474,1.3651,1.379,1.3943,1.414,1.4324,1.4488,1.469,1.4914,1.5026,1.5192,1.5327,1.5457,1.5581,1.5727,1.5859,1.6015,1.6157,1.6323,1.6516,1.6716,1.6903,1.7092,1.7295,1.7529,1.7777,1.8169]};
+
+  // Illeszkedési jelentés: egyetemenként a 11 dimenzió szöveges (t) és képi (i) kódja, az ígéret forrása és fő üzenete
+  const UNIREP = [{"t":"11100000011","i":"01010000100","src":"Főoldal","kind":"Köszöntő/ Küldetésnyilatkozat","url":"https://univet.hu/hu/egyetem/bemutatkozas/","q":""},{"t":"10101011100","i":"10010011000","src":"Főoldal","kind":"Bemutató","url":"https://www.andrassyuni.eu/hu/felvetelizoknek/miert-pont-az-aub.html","q":"Szeretnél Budapesten egy német nyelvű, nemzetközi egyetemen tanulni? Akkor jó helyen jársz!"},{"t":"10110001000","i":"00100001000","src":"Felvételi","kind":"Bemutató","url":"https://uni-bge.hu/hu/elso-az-uzleti-oktatasban","q":"Ha az üzleti életben tervezel karriert, a legjobb helyen jársz!"},{"t":"10010011001","i":"00010001000","src":"Főoldal","kind":"Bemutató","url":"https://www.bhf.hu/felvetelizoknek/miert-a-bhaktit-valaszd","q":""},{"t":"10000100011","i":"00010000000","src":"Főoldal","kind":"Köszöntő/ Küldetésnyilatkozat","url":"https://bjhf.hu/foiskola/tartalmak/1-kuldetesnyilatkozat","q":""},{"t":"10110001001","i":"10000000000","src":"Felvételi","kind":"Bemutató","url":"https://bcdc.hu/intezmeny/kik-vagyunk/misszio/","q":""},{"t":"10101000111","i":"10011001000","src":"Felvételi","kind":"Bemutató","url":"https://www.bme.hu/felvetelizoknek","q":"Mert az itt megszerzett tudás és képesség garancia a sikerre!"},{"t":"11000000110","i":"00000000100","src":"Főoldal","kind":"Köszöntő/ Küldetésnyilatkozat","url":"https://www.bta.hu/koszonto/","q":""},{"t":"10110001100","i":"10010001100","src":"Felvételi","kind":"Bemutató","url":"https://www.uni-corvinus.hu/post/landing-page/alapkepzesek/","q":"Mi bízunk a tudásodban, bízz magadban te is!"},{"t":"10111011001","i":"10111011000","src":"Felvételi","kind":"Bemutató","url":"https://unideb.hu/hu/felvetelizoknek","q":"…Debreceni Egyetemet, az általunk nyújtott magas színvonalú és piacképes képzésektől és a pezsgő multikulturális diákéletig, mely közép Európa legszebb egyetemi campusán vár rád!"},{"t":"10010000000","i":"10010001000","src":"Főoldal","kind":"Köszöntő/ Küldetésnyilatkozat","url":"https://felveteli.drhe.hu/","q":""},{"t":"10111001000","i":"00010000000","src":"Főoldal","kind":"Bemutató","url":"https://www.uniduna.hu/rolunk/az-intezmenyrol","q":""},{"t":"10010001000","i":"10010001000","src":"Felvételi","kind":"Köszöntő/ Küldetésnyilatkozat","url":"https://uni-eszterhazy.hu/egyetem/m/felvetelizok","q":"Továbbtanulnál? Várunk az ország legjobb hangulatú egyetemén!"},{"t":"10101001010","i":"10010001000","src":"Felvételi","kind":"Miért válassz minket?","url":"https://www.elte.hu/felveteli","q":"#ELTEittahelyed!"},{"t":"10001000001","i":"00000000000","src":"Felvételi","kind":"Miért válassz minket?","url":"https://gde.hu/miert-valassz-minket","q":""},{"t":"10100000001","i":"01000000000","src":"Főoldal","kind":"Miért válassz minket?","url":"https://www.ibs-b.hu/hu/","q":""},{"t":"10111001001","i":"10110011000","src":"Főoldal","kind":"Miért válassz minket?","url":"https://www.kodolanyi.hu/felveteli/","q":""},{"t":"10100001000","i":"10010001000","src":"Felvételi","kind":"Miért válassz minket?","url":"https://portal.kre.hu/index.php/felvetelizoknek/miert-a-karoli.html","q":"…nálunk a hallgató nem csak egy Neptun-kód."},{"t":"11111000011","i":"01000000000","src":"Főoldal","kind":"Köszöntő/ Küldetésnyilatkozat","url":"https://uni-mate.hu/k%C3%B6sz%C3%B6nt%C5%91","q":""},{"t":"01101011001","i":"01000000000","src":"Felvételi","kind":"Miért válassz minket?","url":"https://felveteli.uni-miskolc.hu/","q":"Karriert is adunk, nem csak diplomát!"},{"t":"10111001101","i":"00000000000","src":"Felvételi","kind":"Miért válassz minket?","url":"https://www.metropolitan.hu/miert-a-metu","q":"Mert a METU-n veled együtt megalkotjuk a legjobb énedet."},{"t":"10101011001","i":"10000000000","src":"Felvételi","kind":"Miért válassz minket?","url":"https://uni-milton.hu/miert-a-milton/","q":""},{"t":"11010000010","i":"00000000000","src":"Főoldal","kind":"Köszöntő/ Küldetésnyilatkozat","url":"https://www.mke.hu/rektori_koszonto/index.php","q":""},{"t":"10111000001","i":"10110000000","src":"Főoldal","kind":"Köszöntő/ Küldetésnyilatkozat","url":"https://mome.hu/hu/rolunk","q":""},{"t":"10000100010","i":"01000000000","src":"Főoldal","kind":"Köszöntő/ Küldetésnyilatkozat","url":"https://tf.hu/egyetem/rektori-koszonto","q":""},{"t":"11010001001","i":"00000000000","src":"Felvételi","kind":"Miért válassz minket?","url":"https://nje.hu/felvetelizoknek/miert-az-nje","q":""},{"t":"10110000001","i":"00000001000","src":"Felvételi","kind":"Bemutató","url":"https://www.uni-nke.hu/oktatas/felvetelizoknek/felveteli-informaciok","q":"NKE - A BIZTOS JÖVŐ EGYETEME"},{"t":"10110001001","i":"10010001000","src":"Felvételi","kind":"Miért válassz minket?","url":"https://felveteli.uni-obuda.hu/","q":""},{"t":"10111111100","i":"10111111100","src":"Főoldal","kind":"Miért válassz minket?","url":"https://felveteli.uni-pannon.hu/","q":""},{"t":"10000100010","i":"00010000000","src":"Főoldal","kind":"Köszöntő/ Küldetésnyilatkozat","url":"https://pphf.hu/kepzes/jelentkezes-felvetel/","q":""},{"t":"10101001010","i":"10000000000","src":"Főoldal","kind":"Bemutató","url":"https://ppke.hu/felveteli-tajekoztato-kiadvanyok","q":""},{"t":"10110001110","i":"10010001000","src":"Felvételi","kind":"Bemutató","url":"https://pte.hu/hu/felveteli","q":""},{"t":"00000000100","i":"00000000100","src":"Felvételi","kind":"Miért válassz minket?","url":"https://semmelweis.hu/felvetelizoknek/miert-a-semmelweis/","q":""},{"t":"10000100011","i":"00010000000","src":"Felvételi","kind":"Bemutató","url":"https://www.uni-sopron.hu/ismerj-meg-minket","q":""},{"t":"10000001000","i":"00000000000","src":"Felvételi","kind":"Bemutató","url":"https://srta.hu/felveteli-hirdetmeny/","q":""},{"t":"11010010010","i":"01000000000","src":"Főoldal","kind":"Köszöntő/ Küldetésnyilatkozat","url":"https://sapientia.hu/felveteli-eljaras/felveteli-informaciok","q":""},{"t":"10010001101","i":"10010001101","src":"felvételi","kind":"Bemutató","url":"https://felveteli.szfe.hu/","q":""},{"t":"10010001100","i":"10010001100","src":"felvételi","kind":"Bemutató","url":"https://u-szeged.hu/felveteli/miert-szte","q":""},{"t":"00000000000","i":"10010001000","src":"felvételi","kind":"Bemutató","url":"https://unithe.hu/felvetelizoknek","q":""},{"t":"10000010010","i":"10000001000","src":"felvételi","kind":"Köszöntő/ Küldetésnyilatkozat","url":"https://www.tkbf.hu/felveteli/","q":""},{"t":"10000110101","i":"10010001100","src":"Főoldal","kind":"Miért válassz minket?","url":"https://www.tpfk.hu/tajekoztato-erdeklodoknek","q":""},{"t":"00100011001","i":"10000000100","src":"felvételi","kind":"Miért válassz minket?","url":"https://wesley.hu/felveteli/miert-a-wesley/","q":""},{"t":"10010001101","i":"00000000000","src":"felvételi","kind":"Miért válassz minket?","url":"https://wsuf.hu/hu/felveteli/miert-a-wsuf","q":""}];
 
   function classify(raw) {
     const v = raw.map((x, j) => (x - MU[j]) / SD[j]);
@@ -404,7 +575,8 @@ footer { padding-block: 0 40px; }
 
   const UPOLES = { left: "tanár–diák viszony", right: "diákélet, egyetemi környezet", up: "karrier, nemzetközi, innováció", down: "hagyomány, társadalmi felelősség" };
 
-  function uniMapSvg(fit, top3) {
+  function uniMapSvg(fit, sel) {
+    const top3 = sel >= 0 ? [sel] : [];
     const narrow = window.innerWidth < 560;
     const W = narrow ? 360 : 640, pad = 14, top = 26, bot = 46, H = Math.round((W - 2 * pad) * 0.78) + top + bot, L = 1.3;
     const fs = narrow ? 10.5 : 11.5, cw = fs * 0.6;
@@ -443,8 +615,7 @@ footer { padding-block: 0 40px; }
     const dots = groups.map(g => {
       const title = `<title>${esc(g.ids.map(i => UNIS[i].n).join(" · "))}</title>`;
       if (!g.top) return `<circle class="udot" data-ids="${g.ids.join(",")}" cx="${g.cx.toFixed(1)}" cy="${g.cy.toFixed(1)}" r="4">${title}</circle>`;
-      const k = Math.min(...g.ids.map(rank).filter(r => r >= 0));
-      return `<g data-ids="${g.ids.join(",")}">${title}<circle class="udot on" cx="${g.cx.toFixed(1)}" cy="${g.cy.toFixed(1)}" r="10"/><text class="urk" x="${g.cx.toFixed(1)}" y="${(g.cy + 4).toFixed(1)}" text-anchor="middle">${k + 1}</text></g>`;
+      return `<g data-ids="${g.ids.join(",")}">${title}<circle class="udot on" cx="${g.cx.toFixed(1)}" cy="${g.cy.toFixed(1)}" r="9"/></g>`;
     }).join("");
     return `<svg class="mapsvg unimap" viewBox="0 0 ${W} ${H}" role="img" aria-label="Az egyetemek térképe és a te helyed rajta">
       <line class="ax" x1="${sx(0)}" y1="${top - 4}" x2="${sx(0)}" y2="${H - bot + 4}"/>
@@ -517,10 +688,8 @@ footer { padding-block: 0 40px; }
     const dm = dim.reduce((s, x) => s + x, 0) / dim.length;
     const dc = dim.map(v => v - dm), nrm = Math.hypot(...dc) || 1;
     const allFit = UNIS.map(u => u.p.reduce((s, p, k) => s + p * dc[k], 0) / nrm);
-    const unis = UNIS.map((u, i) => {
-      const shared = didx.filter(k => dc[k] > 0 && u.p[k] > 0).sort((a, b) => dc[b] * u.p[b] - dc[a] * u.p[a]).slice(0, 3);
-      return { u, i, fit: allFit[i], shared };
-    }).sort((a, b) => b.fit - a.fit).slice(0, 3);
+    const uniOpts = UNIS.map((u, i) => i).sort((a, b) => UNIS[a].n.localeCompare(UNIS[b].n, "hu"))
+      .map(i => `<option value="${i}">${esc(UNIS[i].n)} (${esc(UNIS[i].c)})</option>`).join("");
     $("result").innerHTML = `
       <div class="res-head" style="--gc:${g.color}">
         <div class="eyebrow">Az értékelésed${isSample ? " · mintaválaszok alapján" : ""}</div>
@@ -536,35 +705,26 @@ footer { padding-block: 0 40px; }
       <div class="sheet">
         <div class="verdict" style="--gc:${g.color}">
           <p>${g.text}</p>
-          ${rel < 0.05 ? `<div class="near">A válaszaid alapján a(z) <b>${g2.plural}</b> típusához is nagyon közel állsz.</div>` : ""}
+          ${rel < 0.05 ? `<div class="near">A válaszaid alapján ${/^[aáeéiíoóöőuúüű]/i.test(g2.plural) ? "az" : "a"} <b>${g2.plural.toLowerCase()}</b> típusához is nagyon közel állsz.</div>` : ""}
         </div>
         <div class="cols">
           <div><h3>Ami a legfontosabb neked</h3><ul>${top.map(k => `<li>${esc(DOMAINS[k][0])}</li>`).join("")}</ul></div>
           <div><h3>Ami kevésbé számít</h3><ul>${low.map(k => `<li>${esc(DOMAINS[k][0])}</li>`).join("")}</ul></div>
         </div>
       </div>
-      <div class="sheet unis" style="--gc:${g.color}">
-        <h3>A hozzád leginkább illő magyarországi egyetemek</h3>
-        <ol class="unilist">${unis.map((x, i) => `
-          <li class="uni">
-            <span class="rk">${i + 1}</span>
-            <div class="ub">
-              <div class="un">${esc(x.u.n)}</div>
-              <div class="um">${esc(x.u.c)} · ${esc(x.u.t)}</div>
-              <div class="ufit"><div class="track"><div class="fill" style="width:${Math.max(0, Math.round(x.fit * 100))}%"></div></div><span class="val">${Math.max(0, Math.round(x.fit * 100))}%</span></div>
-              ${x.shared.length ? `<div class="ush">Közös hangsúly: ${x.shared.map(k => `<b>${esc(DOMAINS[k][0])}</b>`).join(", ")}</div>` : ""}
-              ${x.u.w ? `<a class="uweb" href="${esc(x.u.w)}" target="_blank" rel="noopener">Weboldal ↗</a>` : ""}
-            </div>
-          </li>`).join("")}
-        </ol>
-        <p class="method">Az egyetemek profilja 43 magyarországi felsőoktatási intézmény weboldalán megjelenő márkaígéretek kódolásából készült: minden dimenziónál rögzítettük, hogy megjelenik-e a szövegben és a képi anyagban. A te profilodat és az egyetemekét is az átlagos hangsúlyhoz viszonyítjuk, majd a két 11 elemű vektor egyezését (korrelációját) mérjük. A 100% teljes egyezést jelentene. Az illeszkedés azt mutatja, mennyire szól az egyetem kommunikációja arról, ami neked fontos, és nem a képzés minőségét értékeli.</p>
+      <div class="sheet report" style="--gc:${g.color}">
+        <div class="eyebrow">Illeszkedési jelentés · próbaverzió</div>
+        <h3>Mennyire szól rólad egy egyetem ígérete?</h3>
+        <p class="lead">Válassz egy magyarországi egyetemet, és megmutatjuk, hol találkozik a márkaígérete azzal, amit keresel, és hol nem.</p>
+        <select id="uniSel" class="unisel" aria-label="Egyetem kiválasztása"><option value="">Válassz egyetemet…</option>${uniOpts}</select>
+        <div id="report"></div>
       </div>
       <div class="sheet mapwrap" style="--gc:${g.color}">
-        <h3>Hol vagy az egyetemek térképén?</h3>
-        ${uniMapSvg(allFit, unis.map(x => x.i))}
-        <div class="ucap" id="ucap" aria-live="polite">Koppints egy pontra a térképen.</div>
-        <div class="maplegend"><span><span class="dot" style="background:var(--gc)"></span>A hozzád leginkább illő három egyetem</span><span><span class="dot" style="background:var(--muted)"></span>Többi egyetem</span><span><span class="dot" style="background:var(--ink)"></span>Te</span></div>
-        <p class="method">Minden pont egy egyetem: minél közelebb van két pont, annál hasonlóbb a két intézmény kommunikációs profilja (többdimenziós skálázás, MDS). A 11 dimenziót két irányba sűrítjük, ezért a térkép csak közelítés. A pontod helyét az alapján becsüljük, mennyire illeszkedsz az egyes egyetemekhez. A vonalak a ténylegesen legjobban illő három egyetemhez vezetnek, akkor is, ha a térképen más pont esik hozzád közelebb. Egy pontra koppintva megjelenik az egyetem teljes neve.</p>
+        <h3>Az egyetemek térképe</h3>
+        <div id="umapHost">${uniMapSvg(allFit, -1)}</div>
+        <div class="ucap" id="ucap" aria-live="polite">Koppints egy egyetemre a térképen, és megnyílik a jelentése.</div>
+        <div class="maplegend"><span><span class="dot" style="background:var(--gc)"></span>A kiválasztott egyetem</span><span><span class="dot" style="background:var(--muted)"></span>Többi egyetem</span><span><span class="dot" style="background:var(--ink)"></span>Te</span></div>
+        <p class="method">Minden pont egy egyetem: minél közelebb van két pont, annál hasonlóbb a két intézmény kommunikációja (többdimenziós skálázás, MDS). A 11 dimenziót két irányba sűrítjük, ezért a térkép csak közelítés. A te helyedet az alapján becsüljük, mennyire hasonlít a profilod az egyes egyetemek kommunikációjára.</p>
       </div>
       <div class="sheet mapwrap">
         <h3>Hol vagy a 2024-es kitöltők között?</h3>
@@ -582,17 +742,33 @@ footer { padding-block: 0 40px; }
       <div class="res-actions">
         <button type="button" class="btn secondary" id="editBtn">Válaszaim módosítása</button>
         <button type="button" class="btn" id="againBtn">Új kitöltés</button>
-      </div>`;
-    const um = document.querySelector(".unimap");
-    const pick = e => {
-      const el = e.target.closest("[data-ids]"); if (!el) return;
-      const ids = el.dataset.ids.split(",").map(Number);
-      $("ucap").innerHTML = ids.map(i => `<b>${esc(UMDS.ab[i])}</b> – ${esc(UNIS[i].n)} (${esc(UNIS[i].c)}), illeszkedés: ${Math.max(0, Math.round(allFit[i] * 100))}%`).join("<br>");
+      </div>
+      <p class="savestat" id="saveStat"></p>`;
+    const selectUni = (i, scroll) => {
+      $("uniSel").value = i >= 0 ? String(i) : "";
+      $("report").innerHTML = i >= 0 ? reportHtml(i, dc) : "";
+      $("umapHost").innerHTML = uniMapSvg(allFit, i);
+      if (i >= 0) $("ucap").innerHTML = `<b>${esc(UMDS.ab[i])}</b> – ${esc(UNIS[i].n)} (${esc(UNIS[i].c)})`;
+      if (scroll && i >= 0) $("uniSel").scrollIntoView({ behavior: "smooth", block: "start" });
     };
-    um.addEventListener("click", pick); um.addEventListener("mouseover", pick);
+    $("uniSel").addEventListener("change", e => selectUni(e.target.value === "" ? -1 : +e.target.value, false));
+    $("umapHost").addEventListener("click", e => {
+      const el = e.target.closest("[data-ids]"); if (!el) return;
+      selectUni(+el.dataset.ids.split(",")[0], true);
+    });
+    $("umapHost").addEventListener("mouseover", e => {
+      const el = e.target.closest("[data-ids]"); if (!el) return;
+      $("ucap").innerHTML = el.dataset.ids.split(",").map(Number).map(i => `<b>${esc(UMDS.ab[i])}</b> – ${esc(UNIS[i].n)} (${esc(UNIS[i].c)})`).join("<br>");
+    });
     $("editBtn").addEventListener("click", () => show("quiz"));
-    $("againBtn").addEventListener("click", () => { $("quiz").reset(); isSample = false; update(); show("quiz"); });
+    $("againBtn").addEventListener("click", () => { $("quiz").reset(); isSample = false; fillId = newId(); update(); show("quiz"); });
     show("result");
+    const stat = $("saveStat");
+    sendResult(raw, r.best).then(s => {
+      stat.textContent = s === "ok" ? "A válaszaidat névtelenül rögzítettük. Köszönjük!"
+        : s === "err" ? "A válaszaid rögzítése most nem sikerült, de az értékelésed ettől még érvényes."
+        : SCRIPT_URL && !isSample && !$("consent").checked ? "A válaszaidat nem rögzítettük." : "";
+    });
   }
 
   $("quiz").addEventListener("submit", e => {
