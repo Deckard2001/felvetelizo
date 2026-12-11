@@ -180,9 +180,9 @@ footer { padding-block: 0 40px; }
 (() => {
   // ===== Beállítások =====
   // Ugyanaz az Apps Script webalkalmazás URL (…/exec), mint az index.html-ben és az oktato.html-ben.
-  const SCRIPT_URL = "";
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzIFH5sK_Olod0h72OLMdyl2X5FmH-Ll6emehvJ2H1i_KuYZPWxmG0lODiiByJJTy_Y/exec";
   // Kapcsolattartó a tájékoztatóban (név, intézmény, e-mail-cím).
-  const CONTACT = "[kutató neve, intézménye és e-mail-címe]";
+  const CONTACT = "";   // pl. "Kollár Dávid, …, nev@example.com"; üresen a sor nem jelenik meg
   const APP_VER = "2026-12-pilot";
   // A teszt címe, ezt nyitja meg a 2. lépés gombja
   const TEST_URL = "https://deckard2001.github.io/felvetelizo/";
@@ -333,7 +333,7 @@ footer { padding-block: 0 40px; }
   });
 
   if (!SCRIPT_URL) $("demoNote").hidden = false;
-  $("contactLine").textContent = "Kérdés esetén: " + CONTACT;
+  if (CONTACT) $("contactLine").textContent = "Kérdés esetén: " + CONTACT; else $("contactLine").hidden = true;
   if (P) { delete P.justPre; }
   view();
 })();
