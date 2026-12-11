@@ -5,7 +5,7 @@ Egyetemválasztási kérdőív romániai magyar középiskolásoknak (pilot).
 | Fájl | Mire való |
 |---|---|
 | `index.html` | A diákoknak szóló kérdőív: besorolás a négy felvételizőtípus egyikébe, a 11 dimenziós profil és az illeszkedési jelentés egy kiválasztott magyarországi egyetemhez. |
-| `oktato.html` | Oktatói felület: csoport létrehozása (kód, link, QR-kód) és a csoport kitöltéseinek összesítése. |
+| `oktato.html` | Oktatói felület: a csoport nevének megadása után QR-kód a diákoknak, alatta a csoport eredménye, amely magától frissül. A korábbi csoportokat ugyanazon a gépen újra meg lehet nyitni. |
 | `apps-script.gs` | Az adatgyűjtő szkript a Google Táblázathoz. |
 
 Élő címek:

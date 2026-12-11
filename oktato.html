@@ -2,10 +2,10 @@
 <html lang="hu">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Oktatói felület – Milyen felvételiző vagy?</title>
-<meta name="claude:search" content="Oktatói felület egy egyetemválasztási kérdőívhez: csoport létrehozása kóddal, linkkel és QR-kóddal, majd a csoport kitöltéseinek összesítése. Típusmegoszlás, a csoport átlagos profilja virágábrán és pontdiagram a 11 dimenzióról. Osztályszintű összesítő műszerfal.">
-<meta name="description" content="Csoport létrehozása és a csoport kitöltéseinek összesítése a Milyen felvételiző vagy? kérdőívhez.">
+<meta name="claude:search" content="Egyszerű oktatói felület egy egyetemválasztási kérdőívhez: a csoport nevének megadása után QR-kód a diákoknak, alatta a csoport összesített eredménye. Típusmegoszlás és a csoport átlagos profilja virágábrán. Osztályszintű összesítő.">
+<meta name="description" content="Csoport létrehozása QR-kóddal és a csoport eredményeinek összesítése a Milyen felvételiző vagy? kérdőívhez.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,7 +14,7 @@
 <style>
 :root {
   --bg: #f5f6f4; --paper: #ffffff; --ink: #16191d; --ink-2: #4f5560; --muted: #8a909a;
-  --line: #dfe2e0; --track: #eceeec; --accent: #1f5c8f; --accent-ink: #ffffff; --warn: #b4441c; --ok: #1b7f57;
+  --line: #dfe2e0; --track: #eceeec; --accent: #1f5c8f; --accent-ink: #ffffff; --warn: #b4441c;
   --g1: #2a78d6; --g2: #e34948; --g3: #1baf7a; --g4: #d99400;
   --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
   --font-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -22,64 +22,54 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #121417; --paper: #1a1d21; --ink: #eceef0; --ink-2: #b3b8c0; --muted: #868c95;
-    --line: #2c3036; --track: #262a30; --accent: #6fa8dc; --accent-ink: #0e1114; --warn: #f08a62; --ok: #3cc994;
+    --line: #2c3036; --track: #262a30; --accent: #6fa8dc; --accent-ink: #0e1114; --warn: #f08a62;
     --g1: #5b9cf0; --g2: #f0716f; --g3: #3cc994; --g4: #f0b43a; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #121417; --paper: #1a1d21; --ink: #eceef0; --ink-2: #b3b8c0; --muted: #868c95;
-  --line: #2c3036; --track: #262a30; --accent: #6fa8dc; --accent-ink: #0e1114; --warn: #f08a62; --ok: #3cc994;
+  --line: #2c3036; --track: #262a30; --accent: #6fa8dc; --accent-ink: #0e1114; --warn: #f08a62;
   --g1: #5b9cf0; --g2: #f0716f; --g3: #3cc994; --g4: #f0b43a; color-scheme: dark;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55; }
-.wrap { max-width: 820px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 760px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
 h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.15; }
 .eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
-header.top { padding-block: 36px 20px; display: grid; gap: 12px; }
+header.top { padding-block: 36px 20px; display: grid; gap: 10px; }
 header.top h1 { font-size: clamp(28px, 5.5vw, 40px); }
-header.top p { margin: 0; color: var(--ink-2); max-width: 64ch; }
-main { display: grid; gap: 20px; padding-bottom: 56px; }
+main { display: grid; gap: 20px; padding-bottom: 48px; }
 .sheet { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 22px clamp(16px, 4vw, 28px); display: grid; gap: 14px; min-width: 0; }
-.sheet h2 { font-size: 20px; }
 .sheet h3 { font-size: 16px; }
 .sheet p { margin: 0; }
 .muted { color: var(--muted); font-size: 13.5px; }
-.method { font-size: 13px; color: var(--muted); max-width: 72ch; margin: 0; }
-.two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-@media (max-width: 700px) { .two { grid-template-columns: 1fr; } }
-label.f { display: grid; gap: 6px; font-size: 13.5px; color: var(--ink-2); font-weight: 600; }
-input.t { font: inherit; font-size: 15px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; width: 100%; font-weight: 400; }
-input.t:focus-visible, .btn:focus-visible, .linkbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.btn { font-family: var(--font-display); font-weight: 600; font-size: 15.5px; border: 0; border-radius: 8px; padding: 11px 20px; background: var(--accent); color: var(--accent-ink); cursor: pointer; justify-self: start; }
-.btn.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
-.btn:disabled { opacity: .5; cursor: default; }
-.linkbtn { background: none; border: 0; color: var(--accent); font: inherit; font-size: 13.5px; cursor: pointer; padding: 2px; text-decoration: underline; text-underline-offset: 3px; }
-.row { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.method { font-size: 13px; color: var(--muted); max-width: 70ch; margin: 0; }
 .err { color: var(--warn); font-size: 14px; }
-.notice { border-left: 4px solid var(--warn); padding: 4px 0 4px 14px; }
-.screen[hidden] { display: none !important; }
+.btn { font-family: var(--font-display); font-weight: 600; font-size: 16px; border: 0; border-radius: 8px; padding: 12px 22px; background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+.btn:disabled { opacity: .5; cursor: default; }
+.linkbtn { background: none; border: 0; color: var(--accent); font: inherit; font-size: 14px; cursor: pointer; padding: 4px 2px; text-decoration: underline; text-underline-offset: 3px; }
+.btn:focus-visible, .linkbtn:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.share { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 22px; align-items: start; }
-@media (max-width: 600px) { .share { grid-template-columns: 1fr; } }
-.qr { background: #fff; border-radius: 10px; padding: 10px; border: 1px solid var(--line); width: 200px; }
+.start { display: flex; flex-wrap: wrap; gap: 10px; }
+.start input { flex: 1 1 260px; min-width: 0; font: inherit; font-size: 16px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 11px 12px; }
+.recent { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 14px; color: var(--muted); }
+
+.qrsheet { justify-items: center; text-align: center; }
+.qrsheet h2 { font-size: clamp(24px, 5vw, 34px); }
+.qr { background: #fff; border-radius: 12px; padding: 12px; width: min(300px, 80vw); }
 .qr svg { display: block; width: 100%; height: auto; }
-.kv { display: grid; gap: 12px; min-width: 0; }
-.kv div { display: grid; gap: 2px; min-width: 0; }
-.kv div.row { display: flex; gap: 8px 16px; }
-.kv span { font-size: 12.5px; color: var(--muted); font-weight: 600; letter-spacing: .03em; }
-.kv code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 14px; overflow-wrap: anywhere; color: var(--ink); }
-.kv .big { font-family: var(--font-display); font-size: 28px; font-weight: 700; letter-spacing: .08em; }
-.keywarn { font-size: 13.5px; color: var(--warn); }
+.qrlink { font-size: 15px; color: var(--ink-2); overflow-wrap: anywhere; }
+.qrlink b { color: var(--ink); }
+.row { display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: center; align-items: center; }
 
-.dhead { display: grid; gap: 8px; }
-.dhead h2 { font-size: clamp(24px, 4.5vw, 32px); }
-.stats { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 14px; color: var(--ink-2); }
-.stats b { font-family: var(--font-display); font-size: 22px; color: var(--ink); margin-right: 4px; }
-
-.trow { display: grid; grid-template-columns: 120px minmax(0, 1fr) 128px; gap: 12px; align-items: center; font-size: 14px; }
-@media (max-width: 520px) { .trow { grid-template-columns: 96px minmax(0, 1fr); } .trow .tv { grid-column: 2; margin-top: -6px; } }
+.counter { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.counter b { font-family: var(--font-display); font-size: 40px; line-height: 1; color: var(--accent); }
+.counter span { color: var(--ink-2); }
+.find ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.find li { font-size: 15px; }
+.trow { display: grid; grid-template-columns: 120px minmax(0, 1fr) 124px; gap: 12px; align-items: center; font-size: 14px; }
+@media (max-width: 520px) { .trow { grid-template-columns: 100px minmax(0, 1fr); } .trow .tv { grid-column: 2; margin-top: -6px; } }
 .ttrack { position: relative; height: 16px; background: var(--track); border-radius: 4px; }
 .tfill { height: 100%; border-radius: 4px; }
 .tref { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--ink); }
@@ -89,12 +79,9 @@ input.t:focus-visible, .btn:focus-visible, .linkbtn:focus-visible { outline: 2px
 .legend i { display: inline-block; vertical-align: middle; margin-right: 6px; }
 .lg-bar { width: 18px; height: 10px; border-radius: 2px; background: var(--muted); }
 .lg-ref { width: 2px; height: 14px; background: var(--ink); }
-.lg-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
-.lg-mean { width: 3px; height: 14px; background: var(--ink); }
 .lg-petal { width: 14px; height: 14px; border-radius: 3px; background: var(--accent); opacity: .85; }
 .lg-ring { width: 16px; height: 0; border-top: 2px dashed var(--muted); }
-
-.flower { width: 100%; height: auto; display: block; overflow: visible; max-width: 620px; margin: 0 auto; }
+.flower { width: 100%; height: auto; display: block; overflow: visible; max-width: 600px; margin: 0 auto; }
 .flower .guide { fill: none; stroke: var(--line); stroke-width: 1; }
 .flower .ring { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 3 5; }
 .flower .petal { fill: var(--accent); }
@@ -102,100 +89,62 @@ input.t:focus-visible, .btn:focus-visible, .linkbtn:focus-visible { outline: 2px
 .flower .core { fill: var(--paper); }
 .flower .dlab { fill: var(--ink-2); font-family: var(--font-body); }
 .flower .dlab.top { fill: var(--ink); font-weight: 600; }
-
-.strip { width: 100%; height: auto; display: block; }
-.strip .lab { fill: var(--ink-2); font-size: 13px; font-family: var(--font-body); }
-.strip .lab.hi { fill: var(--ink); font-weight: 600; }
-.strip .base { stroke: var(--line); stroke-width: 1; }
-.strip .zero { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 3 4; }
-.strip .dot { opacity: .6; }
-.strip .mean { fill: var(--ink); }
-.strip .cap { fill: var(--muted); font-size: 11.5px; font-family: var(--font-body); }
-.c0 { fill: var(--g1); } .c1 { fill: var(--g2); } .c2 { fill: var(--g3); } .c3 { fill: var(--g4); }
-
-.find { display: grid; gap: 10px; }
-.find ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
-.find li { font-size: 14.5px; }
-.wait { display: grid; gap: 8px; place-items: start; }
-.wait .big { font-family: var(--font-display); font-size: 40px; font-weight: 700; color: var(--accent); }
 footer { padding-block: 0 40px; }
 </style>
 </head>
 <body>
 <header class="top wrap">
   <div class="eyebrow">Milyen felvételiző vagy? · oktatói felület</div>
-  <h1 id="pageTitle">Csoport kitöltéseinek összesítése</h1>
-  <p id="pageLead">Hozz létre egy csoportot, oszd meg a diákokkal a linket vagy a QR-kódot, és itt követheted, hogyan rajzolódik ki a csoport profilja. Egyéni eredményt nem látsz, csak a csoport összesített képét.</p>
+  <h1 id="pageTitle">Új csoport</h1>
 </header>
 
 <main class="wrap">
-  <!-- Kezdőképernyő -->
-  <section class="screen" id="scStart">
-    <div class="sheet notice" id="offNotice" hidden>
-      <h3>Az adatgyűjtés még nincs bekapcsolva</h3>
-      <p class="muted">A felület akkor tud csoportot létrehozni és eredményt mutatni, ha az oldal elején be van írva az adatgyűjtő szkript címe (SCRIPT_URL). Addig a bemutató adatokkal megnézheted, hogyan fog kinézni az összesítés.</p>
-      <button type="button" class="btn secondary" id="demoBtn">Bemutató megnyitása</button>
-    </div>
-    <div class="two">
-      <form class="sheet" id="createForm">
-        <h2>Új csoport</h2>
-        <p class="muted">Például egy osztály, egy iskola vagy egy nyílt nap résztvevői.</p>
-        <label class="f">A csoport neve<input class="t" id="newName" maxlength="80" placeholder="pl. Kolozsvár, Báthory István Líceum, 12.B" required></label>
-        <button type="submit" class="btn" id="createBtn">Csoport létrehozása</button>
-        <div class="err" id="createErr" hidden></div>
-      </form>
-      <form class="sheet" id="openForm">
-        <h2>Meglévő csoport</h2>
-        <p class="muted">A létrehozáskor kapott csoportkóddal és oktatói kulccsal.</p>
-        <label class="f">Csoportkód<input class="t" id="openCode" maxlength="10" autocomplete="off" required></label>
-        <label class="f">Oktatói kulcs<input class="t" id="openKey" maxlength="32" autocomplete="off" required></label>
-        <button type="submit" class="btn secondary">Eredmények megnyitása</button>
-        <div class="err" id="openErr" hidden></div>
-      </form>
-    </div>
-    <div class="sheet" style="margin-top:20px">
-      <h3>Tájékoztató oktatóknak</h3>
-      <p class="muted">A diákok névtelenül töltik ki a kérdőívet. A válaszaik csak akkor kerülnek rögzítésre, ha a kérdőív elején hozzájárulnak, egyébként is megkapják az egyéni értékelésüket. Kérjük, mondd el a diákoknak, hogy a kitöltés önkéntes. Ha a csoportban 16 évesnél fiatalabb diákok is vannak, a szülői hozzájárulásról az iskola szabályai szerint gondoskodj. A csoport eredményét csak legalább 5 kitöltés után mutatjuk, hogy egyetlen diák válaszai se legyenek kikövetkeztethetők. Az adatokat kutatási célra, összesítve használjuk.</p>
+  <!-- 1. A csoport neve -->
+  <section class="sheet" id="scStart">
+    <form class="start" id="createForm">
+      <input id="newName" maxlength="80" placeholder="A csoport neve, pl. Báthory Líceum, 12.B" aria-label="A csoport neve" required>
+      <button type="submit" class="btn" id="createBtn">Mehet</button>
+    </form>
+    <div class="err" id="createErr" hidden></div>
+    <div class="recent" id="recent" hidden></div>
+    <p class="method" id="offNote" hidden>Az adatgyűjtés még nincs bekapcsolva, ezért a felület most bemutató adatokkal működik.</p>
+    <p class="method">A diákok névtelenül töltik ki a kérdőívet, és csak akkor rögzítjük a válaszaikat, ha hozzájárulnak. Kérjük, mondd el nekik, hogy a kitöltés önkéntes. Ha 16 évesnél fiatalabbak is vannak a csoportban, a szülői hozzájárulásról az iskola szabályai szerint gondoskodj.</p>
+  </section>
+
+  <!-- 2. QR-kód -->
+  <section class="sheet qrsheet" id="scQr" hidden>
+    <h2 id="gName"></h2>
+    <div class="qr" id="qrBox" aria-label="QR-kód a kérdőívhez"></div>
+    <div class="qrlink" id="qrLink"></div>
+    <div class="row">
+      <button type="button" class="linkbtn" id="copyLink">Link másolása</button>
+      <button type="button" class="linkbtn" id="dlQr">QR-kód letöltése</button>
     </div>
   </section>
 
-  <!-- Létrehozás után -->
-  <section class="screen" id="scCreated" hidden>
+  <!-- 3. Eredmény -->
+  <section id="scRes" hidden style="display:grid;gap:20px">
     <div class="sheet">
-      <h2>Kész a csoport</h2>
-      <div class="share">
-        <div class="qr" id="qrBox" aria-label="QR-kód a diákoknak"></div>
-        <div class="kv">
-          <div><span>CSOPORTKÓD</span><code class="big" id="cCode"></code></div>
-          <div><span>LINK A DIÁKOKNAK</span><code id="cStudent"></code></div>
-          <div class="row"><button type="button" class="linkbtn" id="copyStudent">Link másolása</button><button type="button" class="linkbtn" id="dlQr">QR-kód letöltése</button></div>
-          <div><span>OKTATÓI KULCS</span><code id="cKey"></code></div>
-          <div><span>A TE LINKED AZ EREDMÉNYEKHEZ</span><code id="cTeacher"></code></div>
-          <div class="row"><button type="button" class="linkbtn" id="copyTeacher">Oktatói link másolása</button></div>
-          <p class="keywarn">Mentsd el az oktatói linket vagy a kulcsot. Ezzel éred el később az eredményeket, és elvesztése esetén nem tudjuk visszaállítani.</p>
-        </div>
-      </div>
-      <button type="button" class="btn" id="toDash">Tovább az eredményekhez</button>
+      <div class="counter"><b id="nCount">0</b><span id="nText">kitöltés eddig</span></div>
+      <p class="muted" id="resHint"></p>
     </div>
-  </section>
-
-  <!-- Összesítés -->
-  <section class="screen" id="scDash" hidden>
     <div id="dash" style="display:grid;gap:20px"></div>
+    <div><button type="button" class="linkbtn" id="newBtn">Új csoport létrehozása</button></div>
   </section>
 </main>
 
 <footer class="wrap">
-  <p class="method"><a href="index.html" style="color:var(--accent)">← Vissza a kérdőívhez</a></p>
-  <p class="method">Az összesítés a 2024-es <i>Milyen felvételiző vagy?</i> kutatás (romániai magyar középiskolások, súlyozott minta, N = 1177) eljárását követi. A csoport eredményeit ehhez a mintához viszonyítjuk.</p>
+  <p class="method">Az összesítés a 2024-es <i>Milyen felvételiző vagy?</i> kutatás (romániai magyar középiskolások, súlyozott minta, N = 1177) eljárását követi, a csoport eredményeit ehhez a mintához viszonyítjuk.</p>
+  <p class="method" style="margin-top:8px"><a href="index.html" style="color:var(--accent)">← Vissza a kérdőívhez</a></p>
 </footer>
 
 <script>
 (() => {
   // ===== Beállítások =====
-  // Ugyanaz az Apps Script webalkalmazás URL (…/exec), mint az index.html-ben.
+  // Ugyanaz az Apps Script webalkalmazás URL (…/exec), mint az index.html-ben. Üresen: bemutató mód.
   const SCRIPT_URL = "";
-  const MIN_N = 5;
+  const MIN_N = 5;          // ennyi kitöltés alatt nem mutatunk összesítést
+  const POLL_MS = 15000;    // ilyen gyakran frissül magától az eredmény
   // =======================
 
   const DOMAINS = ["Oktatás", "Tanár–diák viszony", "Nemzetközi lehetőségek", "Egyetemi környezet", "Innováció", "Társadalmi felelősség", "Sokszínűség", "Diákélet", "Hírnév és ajánlás", "Hagyomány", "Karrier"];
@@ -210,68 +159,60 @@ footer { padding-block: 0 40px; }
   const REF = { share: [0.1391, 0.2743, 0.2848, 0.3017], sd: [0.7627, 0.7215, 0.8145, 0.6324, 0.7675, 0.768, 0.7789, 0.7129, 0.6968, 0.6753, 0.7698] };
 
   const $ = id => document.getElementById(id);
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const pct = x => Math.round(x * 100) + "%";
   const art = w => /^[aáeéiíoóöőuúüű]/i.test(w) ? "az" : "a";
   const narrow = () => window.innerWidth < 560;
-  const show = id => ["scStart", "scCreated", "scDash"].forEach(s => { $(s).hidden = s !== id; });
   const studentBase = new URL("./", location.href).href;
   const teacherBase = location.href.split("?")[0].split("#")[0];
+  const DEMO = !SCRIPT_URL;
+  let current = null, timer = null;
+
+  // ---------- Korábbi csoportok ezen az eszközön ----------
+  const store = {
+    get() { try { return JSON.parse(localStorage.getItem("felv_csoportok") || "[]"); } catch (e) { return []; } },
+    add(g) { try { const a = store.get().filter(x => x.code !== g.code); a.unshift(g); localStorage.setItem("felv_csoportok", JSON.stringify(a.slice(0, 8))); } catch (e) {} }
+  };
+  function showRecent() {
+    const a = DEMO ? [] : store.get();
+    $("recent").hidden = !a.length;
+    $("recent").innerHTML = a.length ? "Korábbi csoportjaid: " + a.map((g, i) => `<button type="button" class="linkbtn" data-i="${i}">${esc(g.nev)}</button>`).join("") : "";
+    $("recent").onclick = e => { const b = e.target.closest("[data-i]"); if (b) openGroup(a[+b.dataset.i]); };
+  }
 
   function classify(raw) {
     const v = raw.map((x, j) => (x - MU[j]) / SD[j]);
     const m = v.reduce((s, x) => s + x, 0) / 22;
     const z = v.map((x, j) => (x - m) * SLOPE[j]);
     const d = CENTRES.map(c => c.reduce((s, cj, j) => s + (z[j] - cj) ** 2, 0));
-    const best = d.indexOf(Math.min(...d));
-    return { best, dim: DOMAINS.map((_, k) => (z[2 * k] + z[2 * k + 1]) / 2) };
+    return { best: d.indexOf(Math.min(...d)), dim: DOMAINS.map((_, k) => (z[2 * k] + z[2 * k + 1]) / 2) };
   }
-
-  const api = {
-    get: q => fetch(SCRIPT_URL + "?" + new URLSearchParams(q)).then(r => r.json()),
-    post: body => fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(body) }).then(r => r.json())
-  };
 
   // ---------- QR ----------
   function qrSvg(text) {
-    if (typeof qrcode !== "function") return `<p class="muted">A QR-kód most nem tölthető be. A linket ettől még megoszthatod.</p>`;
+    if (typeof qrcode !== "function") return `<p class="muted">A QR-kód most nem tölthető be, a linket ettől még megoszthatod.</p>`;
     const q = qrcode(0, "M"); q.addData(text); q.make();
-    return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+    return q.createSvgTag({ cellSize: 8, margin: 2, scalable: true });
   }
-  function downloadQr(text, code) {
+  function downloadQr(text, name) {
     if (typeof qrcode !== "function") return;
     const q = qrcode(0, "M"); q.addData(text); q.make();
     const n = q.getModuleCount(), cell = 16, m = 4, size = (n + 2 * m) * cell;
     const c = document.createElement("canvas"); c.width = c.height = size;
     const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, size, size); g.fillStyle = "#000";
     for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) g.fillRect((k + m) * cell, (r + m) * cell, cell, cell);
-    const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.download = `felvetelizo-qr-${code}.png`; a.click();
-  }
-  const copy = (text, btn) => {
-    const done = () => { const t = btn.textContent; btn.textContent = "Másolva"; setTimeout(() => { btn.textContent = t; }, 1500); };
-    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => {});
-  };
-
-  function showCreated(code, key) {
-    const sLink = `${studentBase}?csoport=${code}`, tLink = `${teacherBase}?csoport=${code}&kulcs=${key}`;
-    $("cCode").textContent = code; $("cStudent").textContent = sLink; $("cKey").textContent = key; $("cTeacher").textContent = tLink;
-    $("qrBox").innerHTML = qrSvg(sLink);
-    $("copyStudent").onclick = e => copy(sLink, e.target);
-    $("copyTeacher").onclick = e => copy(tLink, e.target);
-    $("dlQr").onclick = () => downloadQr(sLink, code);
-    $("toDash").onclick = () => { history.replaceState(null, "", `?csoport=${code}&kulcs=${key}`); loadGroup(code, key); };
-    show("scCreated");
+    const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.download = `qr-${name}.png`; a.click();
   }
 
-  // ---------- Ábrák ----------
+  // ---------- Virágábra ----------
   function flowerSvg(dim) {
-    const nw = narrow(), N = 11, W = nw ? 480 : 660, R = nw ? 120 : 165, H = Math.round(2 * R + (nw ? 130 : 120));
+    const nw = narrow(), N = 11, W = nw ? 440 : 660, R = nw ? 112 : 165, H = Math.round(2 * R + (nw ? 130 : 120));
     const cx = W / 2, cy = H / 2, rin = nw ? 18 : 24, rmid = R * 0.52, LIM = 0.9;
     const rad = v => { const t = Math.max(-LIM, Math.min(LIM, v)) / LIM; return t >= 0 ? rmid + t * (R - rmid) : rmid + t * (rmid - rin - 6); };
     const ang = k => -Math.PI / 2 + k * 2 * Math.PI / N, half = Math.PI / N * 0.8;
     const P = (r, a) => `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
-    let petals = "", labels = "";
     const mx = Math.max(...dim);
+    let petals = "", labels = "";
     dim.forEach((v, k) => {
       const a = ang(k), rr = rad(v), a0 = a - half, a1 = a + half;
       petals += `<path class="petal ${v >= 0 ? "hi" : "lo"}" d="M${P(rin, a0)} L${P(rr, a0)} A${rr.toFixed(1)} ${rr.toFixed(1)} 0 0 1 ${P(rr, a1)} L${P(rin, a1)} A${rin} ${rin} 0 0 0 ${P(rin, a0)} Z"/>`;
@@ -294,122 +235,74 @@ footer { padding-block: 0 40px; }
       <circle class="core" cx="${cx}" cy="${cy}" r="${rin - 4}"/>${labels}</svg>`;
   }
 
-  function stripSvg(people, mean, hi) {
-    const nw = narrow(), W = nw ? 360 : 720, labW = nw ? 0 : 170, rowH = nw ? 46 : 32, top = 8, bot = 30, L = 2;
-    const H = top + rowH * 11 + bot, x0 = labW + 10, x1 = W - 10;
-    const sx = v => x0 + (Math.max(-L, Math.min(L, v)) + L) / (2 * L) * (x1 - x0);
-    let s = `<line class="zero" x1="${sx(0)}" y1="${top}" x2="${sx(0)}" y2="${top + rowH * 11}"/>`;
-    DOMAINS.forEach((name, k) => {
-      const yc = top + rowH * k + (nw ? 30 : rowH / 2);
-      s += nw ? `<text class="lab${hi.includes(k) ? " hi" : ""}" x="${x0}" y="${yc - 13}">${esc(name)}</text>`
-              : `<text class="lab${hi.includes(k) ? " hi" : ""}" x="${labW}" y="${yc + 4}" text-anchor="end">${esc(name)}</text>`;
-      s += `<line class="base" x1="${x0}" y1="${yc}" x2="${x1}" y2="${yc}"/>`;
-      people.forEach((p, i) => {
-        const jit = ((i * 37) % 11 - 5) / 5 * (nw ? 4 : 6);
-        s += `<circle class="dot c${p.best}" cx="${sx(p.dim[k]).toFixed(1)}" cy="${(yc + jit).toFixed(1)}" r="3.6"/>`;
-      });
-      s += `<rect class="mean" x="${(sx(mean[k]) - 1.75).toFixed(1)}" y="${yc - 10}" width="3.5" height="20" rx="1"/>`;
-    });
-    const yb = top + rowH * 11 + 18;
-    s += `<text class="cap" x="${x0}" y="${yb}">← kevésbé fontos</text><text class="cap" x="${sx(0)}" y="${yb}" text-anchor="middle">2024-es átlag</text><text class="cap" x="${x1}" y="${yb}" text-anchor="end">fontosabb →</text>`;
-    return `<svg class="strip" viewBox="0 0 ${W} ${H}" role="img" aria-label="A csoport tagjai a 11 dimenzión">${s}</svg>`;
-  }
-
-  // ---------- Összesítés ----------
-  function renderDash(meta, rows, demo) {
-    const people = rows.map(r => classify(r.v));
-    const n = people.length;
-    const last = rows.length ? rows.map(r => new Date(r.t)).filter(d => !isNaN(d)).sort((a, b) => b - a)[0] : null;
-    const head = `
-      <div class="sheet dhead">
-        <div class="eyebrow">${demo ? "Bemutató, kitalált adatokkal" : "Csoport"}</div>
-        <h2>${esc(meta.nev || meta.csoport)}</h2>
-        <div class="stats"><span><b>${n}</b>kitöltés</span><span>Csoportkód: <b style="font-size:16px">${esc(meta.csoport)}</b></span>${last ? `<span>Utolsó kitöltés: ${last.toLocaleString("hu-HU", { dateStyle: "medium", timeStyle: "short" })}</span>` : ""}</div>
-        <div class="row">
-          ${demo ? "" : `<button type="button" class="btn secondary" id="refreshBtn">Frissítés</button>`}
-          ${demo ? "" : `<button type="button" class="linkbtn" id="shareBtn">QR-kód és link a diákoknak</button>`}
-          ${n >= MIN_N ? `<button type="button" class="linkbtn" id="csvBtn">Adatok letöltése (CSV)</button>` : ""}
-          <button type="button" class="linkbtn" id="backBtn">Másik csoport</button>
-        </div>
-      </div>`;
+  // ---------- Eredmény ----------
+  function renderResults(rows) {
+    const people = rows.map(r => classify(r.v)), n = people.length;
+    $("nCount").textContent = n;
+    $("nText").textContent = "kitöltés eddig";
     if (n < MIN_N) {
-      $("dash").innerHTML = head + `
-        <div class="sheet wait">
-          <div class="big">${n} / ${MIN_N}</div>
-          <p>Az összesítés legalább ${MIN_N} kitöltés után jelenik meg, hogy egyetlen diák válaszai se legyenek kikövetkeztethetők. Frissítsd az oldalt, amikor a diákok végeztek.</p>
-        </div>`;
-      wire(meta, rows, demo); return;
+      $("resHint").textContent = `Az eredmény ${MIN_N} kitöltés után jelenik meg itt, és magától frissül, ahogy a diákok végeznek.`;
+      $("dash").innerHTML = ""; return;
     }
+    $("resHint").textContent = DEMO ? "Bemutató, kitalált kitöltésekkel." : "Az oldal magától frissül, ahogy újabb diákok végeznek.";
     const share = [0, 1, 2, 3].map(k => people.filter(p => p.best === k).length / n);
     const mean = DOMAINS.map((_, k) => people.reduce((s, p) => s + p.dim[k], 0) / n);
     const sdg = DOMAINS.map((_, k) => Math.sqrt(people.reduce((s, p) => s + (p.dim[k] - mean[k]) ** 2, 0) / (n - 1)));
-    const eff = mean.map((m, k) => m / REF.sd[k]);
-    const ratio = sdg.map((s, k) => s / REF.sd[k]);
-    const ordEff = DOMAINS.map((_, k) => k).sort((a, b) => eff[b] - eff[a]);
-    const ups = ordEff.filter(k => eff[k] >= 0.2).slice(0, 2), downs = [...ordEff].reverse().filter(k => eff[k] <= -0.2).slice(0, 2);
+    const eff = mean.map((m, k) => m / REF.sd[k]), ratio = sdg.map((s, k) => s / REF.sd[k]);
+    const ord = DOMAINS.map((_, k) => k).sort((a, b) => eff[b] - eff[a]);
+    const ups = ord.filter(k => eff[k] >= 0.2).slice(0, 2), downs = [...ord].reverse().filter(k => eff[k] <= -0.2).slice(0, 2);
     const divided = DOMAINS.map((_, k) => k).sort((a, b) => ratio[b] - ratio[a]).filter(k => ratio[k] >= 1.15).slice(0, 2);
-    const united = DOMAINS.map((_, k) => k).sort((a, b) => ratio[a] - ratio[b]).filter(k => ratio[k] <= 0.75).slice(0, 1);
     const word = e => Math.abs(e) >= 0.5 ? "jóval" : "valamivel";
-    const domType = share.indexOf(Math.max(...share));
-    const findings = [];
-    findings.push(`A csoportban ${art(GROUPS[domType][0])} <b>${GROUPS[domType][0].toLowerCase()}</b> vannak a legtöbben (${pct(share[domType])}), a 2024-es mintában arányuk ${pct(REF.share[domType])}.`);
-    ups.forEach(k => findings.push(`<b>${esc(DOMAINS[k])}</b>: a csoportnak ${word(eff[k])} fontosabb, mint a 2024-es kutatás átlagos kitöltőjének.`));
-    downs.forEach(k => findings.push(`<b>${esc(DOMAINS[k])}</b>: a csoportnak ${word(eff[k])} kevésbé fontos, mint a 2024-es átlag.`));
-    if (!ups.length && !downs.length) findings.push("A csoport átlagos profilja közel áll a 2024-es mintához, egyik dimenzióban sincs érdemi eltérés.");
-    if (divided.length) findings.push(`${divided.map(k => `<b>${esc(DOMAINS[k])}</b>`).join(" és ")}: ${divided.length > 1 ? "ezekben" : "ebben"} a legmegosztottabb a csoport, a vélemények jobban szóródnak, mint a 2024-es mintában. Jó téma lehet egy közös beszélgetéshez.`);
-    united.forEach(k => findings.push(`<b>${esc(DOMAINS[k])}</b>: ebben a csoport feltűnően egységes.`));
-
-    $("dash").innerHTML = head + `
+    const top = share.indexOf(Math.max(...share)), name = GROUPS[top][0];
+    const f = [`A csoportban ${art(name)} <b>${name.toLowerCase()}</b> vannak a legtöbben (${pct(share[top])}), a 2024-es mintában ez az arány ${pct(REF.share[top])}.`];
+    ups.forEach(k => f.push(`<b>${esc(DOMAINS[k])}</b>: a csoportnak ${word(eff[k])} fontosabb, mint a 2024-es kutatás átlagos kitöltőjének.`));
+    downs.forEach(k => f.push(`<b>${esc(DOMAINS[k])}</b>: a csoportnak ${word(eff[k])} kevésbé fontos, mint a 2024-es átlag.`));
+    if (!ups.length && !downs.length) f.push("A csoport átlagos profilja közel áll a 2024-es mintához.");
+    if (divided.length) f.push(`${divided.map(k => `<b>${esc(DOMAINS[k])}</b>`).join(" és ")}: ${divided.length > 1 ? "ezekben" : "ebben"} a legmegosztottabb a csoport. Jó téma lehet egy közös beszélgetéshez.`);
+    $("dash").innerHTML = `
       <div class="sheet find">
-        <h3>Ami ebben a csoportban érdekes</h3>
-        <ul>${findings.map(f => `<li>${f}</li>`).join("")}</ul>
-        ${n < 15 ? `<p class="method">Kis csoportnál (most ${n} fő) egy-két diák is sokat változtathat a képen, ezért az eltéréseket óvatosan érdemes értelmezni.</p>` : ""}
+        <h3>Mi jött ki?</h3>
+        <ul>${f.map(x => `<li>${x}</li>`).join("")}</ul>
+        ${n < 15 ? `<p class="method">Kis csoportnál egy-két diák is sokat változtathat a képen, ezért az eltéréseket óvatosan érdemes értelmezni.</p>` : ""}
       </div>
       <div class="sheet">
         <h3>A típusok megoszlása</h3>
-        <div style="display:grid;gap:12px">${GROUPS.map(([name, col], k) => `
-          <div class="trow"><span>${name}</span>
+        <div style="display:grid;gap:12px">${GROUPS.map(([nm, col], k) => `
+          <div class="trow"><span>${nm}</span>
             <div class="ttrack"><div class="tfill" style="width:${share[k] * 100}%;background:${col}"></div><div class="tref" style="left:${REF.share[k] * 100}%"></div></div>
             <span class="tv"><b>${pct(share[k])}</b> · minta: ${pct(REF.share[k])}</span></div>`).join("")}
         </div>
         <div class="legend"><span><i class="lg-bar"></i>A csoport</span><span><i class="lg-ref"></i>2024-es minta</span></div>
       </div>
       <div class="sheet">
-        <h3>A csoport átlagos profilja</h3>
+        <h3>A csoport profilja</h3>
         ${flowerSvg(mean)}
         <div class="legend"><span><i class="lg-petal"></i>A csoport átlaga</span><span><i class="lg-ring"></i>A 2024-es minta átlaga</span></div>
-        <p class="method">A szirom azt mutatja, mennyire fontos a csoportnak egy szempont a többihez képest, a 2024-es mintához viszonyítva. Ami a szaggatott kör fölé nyúlik, az a csoportnak fontosabb, mint a minta átlagos kitöltőjének.</p>
-      </div>
-      <div class="sheet">
-        <h3>A csoport tagjai a 11 dimenzión</h3>
-        ${stripSvg(people, mean, [...ups, ...downs, ...divided])}
-        <div class="legend">${GROUPS.map(([name, col]) => `<span><i class="lg-dot" style="background:${col}"></i>${name}</span>`).join("")}<span><i class="lg-mean"></i>A csoport átlaga</span></div>
-        <p class="method">Minden pont egy diák, színe a típusa. Ahol a pontok szétszóródnak, ott megosztott a csoport, ahol összetömörülnek, ott egységes.</p>
+        <p class="method">Ami a szaggatott kör fölé nyúlik, az a csoportnak fontosabb, mint a 2024-es minta átlagos kitöltőjének.</p>
       </div>`;
-    wire(meta, rows, demo);
   }
 
-  function wire(meta, rows, demo) {
-    if ($("refreshBtn")) $("refreshBtn").onclick = () => loadGroup(meta.csoport, meta.kulcs);
-    if ($("shareBtn")) $("shareBtn").onclick = () => showCreated(meta.csoport, meta.kulcs);
-    if ($("backBtn")) $("backBtn").onclick = () => { history.replaceState(null, "", teacherBase); show("scStart"); };
-    if ($("csvBtn")) $("csvBtn").onclick = () => {
-      const head = ["idopont"].concat(Array.from({ length: 22 }, (_, i) => "v" + (i + 1)), ["tipus"]);
-      const lines = rows.map(r => [new Date(r.t).toISOString()].concat(r.v, [classify(r.v).best + 1]).join(";"));
-      const blob = new Blob(["﻿" + [head.join(";")].concat(lines).join("\r\n")], { type: "text/csv;charset=utf-8" });
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `felvetelizo-${meta.csoport}.csv`; a.click();
-    };
-    show("scDash");
-    $("pageTitle").textContent = "A csoport eredményei";
-    $("pageLead").hidden = true;
+  function refresh() {
+    if (!current) return;
+    if (DEMO) { renderResults(current.rows); return; }
+    fetch(SCRIPT_URL + "?" + new URLSearchParams({ action: "group", csoport: current.code, kulcs: current.key }))
+      .then(r => r.json()).then(j => { if (j.ok) renderResults(j.rows || []); }).catch(() => {});
   }
 
-  function loadGroup(code, key) {
-    $("dash").innerHTML = `<div class="sheet"><p class="muted">Betöltés…</p></div>`; show("scDash");
-    api.get({ action: "group", csoport: code, kulcs: key }).then(j => {
-      if (!j.ok) { show("scStart"); $("openErr").textContent = j.error || "Nem sikerült megnyitni a csoportot."; $("openErr").hidden = false; return; }
-      renderDash({ csoport: j.csoport, nev: j.nev, kulcs: key }, j.rows || [], false);
-    }).catch(() => { show("scStart"); $("openErr").textContent = "Nem érjük el az adatgyűjtő szkriptet. Ellenőrizd az internetkapcsolatot, és próbáld újra."; $("openErr").hidden = false; });
+  function openGroup(g) {
+    current = g;
+    const link = `${studentBase}?csoport=${g.code}`;
+    $("pageTitle").textContent = "Olvassátok be a QR-kódot";
+    $("gName").textContent = g.nev;
+    $("qrBox").innerHTML = qrSvg(link);
+    $("qrLink").innerHTML = `vagy nyissátok meg: <b>${esc(link.replace(/^https?:\/\//, ""))}</b>`;
+    $("copyLink").onclick = e => { if (navigator.clipboard) navigator.clipboard.writeText(link).then(() => { e.target.textContent = "Másolva"; setTimeout(() => { e.target.textContent = "Link másolása"; }, 1500); }, () => {}); };
+    $("dlQr").onclick = () => downloadQr(link, g.code);
+    $("scStart").hidden = true; $("scQr").hidden = false; $("scRes").hidden = false;
+    if (!DEMO) { try { history.replaceState(null, "", `?csoport=${g.code}&kulcs=${g.key}`); } catch (e) {} store.add({ code: g.code, key: g.key, nev: g.nev }); }
+    refresh();
+    clearInterval(timer);
+    timer = setInterval(() => { if (!document.hidden) refresh(); }, POLL_MS);
   }
 
   // ---------- Bemutató: kitalált válaszok a típusprofilok köré ----------
@@ -419,39 +312,40 @@ footer { padding-block: 0 40px; }
     const mix = [0.12, 0.42, 0.30, 0.16], rows = [];
     for (let i = 0; i < n; i++) {
       let u = rnd(), k = 0; while (u > mix[k] && k < 3) { u -= mix[k]; k++; }
-      const v = CENTRES[k].map((c, j) => Math.max(1, Math.min(4, Math.round(MU[j] + SD[j] * (0.7 * c + 0.75 * gauss())))));
-      rows.push({ t: new Date(Date.now() - (n - i) * 90000).toISOString(), v });
+      rows.push({ v: CENTRES[k].map((c, j) => Math.max(1, Math.min(4, Math.round(MU[j] + SD[j] * (0.7 * c + 0.75 * gauss()))))) });
     }
     return rows;
   }
 
   // ---------- Indítás ----------
-  if (!SCRIPT_URL) {
-    $("offNotice").hidden = false;
-    ["createBtn"].forEach(id => { $(id).disabled = true; });
-  }
-  $("demoBtn").onclick = () => renderDash({ csoport: "DEMO01", nev: "Bemutató csoport (12.B)" }, demoRows(24), true);
+  $("offNote").hidden = !DEMO;
+  showRecent();
   $("createForm").addEventListener("submit", e => {
     e.preventDefault();
-    if (!SCRIPT_URL) return;
+    const nev = $("newName").value.trim();
+    if (!nev) return;
+    if (DEMO) { openGroup({ code: "DEMO01", key: "", nev, rows: demoRows(24) }); return; }
     $("createBtn").disabled = true; $("createErr").hidden = true;
-    api.post({ action: "create", nev: $("newName").value }).then(j => {
+    fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "create", nev }) }).then(r => r.json()).then(j => {
       $("createBtn").disabled = false;
-      if (!j.ok) { $("createErr").textContent = j.error || "Nem sikerült létrehozni a csoportot."; $("createErr").hidden = false; return; }
-      showCreated(j.csoport, j.kulcs);
-    }).catch(() => { $("createBtn").disabled = false; $("createErr").textContent = "Nem érjük el az adatgyűjtő szkriptet."; $("createErr").hidden = false; });
+      if (!j.ok) throw new Error(j.error || "");
+      openGroup({ code: j.csoport, key: j.kulcs, nev: j.nev });
+    }).catch(err => { $("createBtn").disabled = false; $("createErr").textContent = err.message || "Nem sikerült létrehozni a csoportot. Próbáld újra."; $("createErr").hidden = false; });
   });
-  $("openForm").addEventListener("submit", e => {
-    e.preventDefault(); $("openErr").hidden = true;
-    if (!SCRIPT_URL) { $("openErr").textContent = "Az adatgyűjtés még nincs bekapcsolva."; $("openErr").hidden = false; return; }
-    const code = $("openCode").value.toUpperCase().replace(/[^A-Z0-9]/g, ""), key = $("openKey").value.trim();
-    history.replaceState(null, "", `?csoport=${code}&kulcs=${encodeURIComponent(key)}`);
-    loadGroup(code, key);
-  });
+  $("newBtn").onclick = () => {
+    clearInterval(timer); current = null;
+    try { history.replaceState(null, "", teacherBase); } catch (e) {}
+    $("pageTitle").textContent = "Új csoport"; $("newName").value = "";
+    $("scStart").hidden = false; $("scQr").hidden = true; $("scRes").hidden = true; showRecent();
+    window.scrollTo(0, 0);
+  };
   const p = new URLSearchParams(location.search);
-  if (SCRIPT_URL && p.get("csoport") && p.get("kulcs")) loadGroup(p.get("csoport").toUpperCase(), p.get("kulcs"));
-  else if (p.has("demo")) $("demoBtn").click();
-  else show("scStart");
+  if (!DEMO && p.get("csoport") && p.get("kulcs")) {
+    const code = p.get("csoport").toUpperCase(), key = p.get("kulcs");
+    fetch(SCRIPT_URL + "?" + new URLSearchParams({ action: "group", csoport: code, kulcs: key })).then(r => r.json()).then(j => {
+      if (j.ok) openGroup({ code, key, nev: j.nev });
+    }).catch(() => {});
+  }
 })();
 </script>
 </body>
