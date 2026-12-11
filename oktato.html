@@ -307,7 +307,7 @@ footer { padding-block: 0 40px; }
       $("resHint").textContent = "Itt jelenik meg a csoport eredménye, és magától frissül, ahogy a diákok végeznek.";
       $("dash").innerHTML = ""; return;
     }
-    $("resHint").textContent = (DEMO ? "Bemutató, kitalált kitöltésekkel." : "Az oldal magától frissül, ahogy újabb diákok végeznek.") + (n < 15 ? " Kis csoportnál egy-két diák is sokat változtathat a képen, ezért az eltéréseket óvatosan érdemes értelmezni." : "");
+    $("resHint").textContent = DEMO ? "Bemutató, kitalált kitöltésekkel." : "";
     const share = [0, 1, 2, 3].map(k => people.filter(p => p.best === k).length / n);
     const mean = DOMAINS.map((_, k) => people.reduce((s, p) => s + p.dim[k], 0) / n);
     const sdg = DOMAINS.map((_, k) => Math.sqrt(people.reduce((s, p) => s + (p.dim[k] - mean[k]) ** 2, 0) / (n - 1)));
