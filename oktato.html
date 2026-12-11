@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Oktatói felület – Milyen felvételiző vagy?</title>
+<title>Oktatói felület – UniMatch</title>
 <meta name="claude:search" content="Egyszerű oktatói felület egy egyetemválasztási kérdőívhez: a csoport nevének megadása után QR-kód a diákoknak, alatta a csoport összesített eredménye. Típusmegoszlás és a csoport átlagos profilja virágábrán. Osztályszintű összesítő.">
 <meta name="description" content="Csoport létrehozása QR-kóddal és a csoport eredményeinek összesítése a Milyen felvételiző vagy? kérdőívhez.">
 <meta name="robots" content="noindex">
@@ -137,7 +137,7 @@ footer { padding-block: 0 40px; }
 </head>
 <body>
 <header class="top wrap">
-  <div class="eyebrow">Milyen felvételiző vagy? · oktatói felület</div>
+  <div class="eyebrow">UniMatch · oktatói felület</div>
   <h1 id="pageTitle">Olvassátok be a QR-kódot</h1>
 </header>
 
@@ -147,8 +147,8 @@ footer { padding-block: 0 40px; }
     <div class="qrgrid">
       <figure class="qrart"><img src="img/csapat.webp?v=1" alt="Négy fiatal, a négy felvételizőtípus: kalandvágyó, lázadó, akadémikus és nagyravágyó" width="900" height="720"></figure>
       <div class="qrside">
-        <h2>Milyen felvételiző vagy?</h2>
-        <p class="qrcall">Olvasd be a kódot, és töltsd ki a tesztet!</p>
+        <h2>UniMatch</h2>
+        <p class="qrcall">Olvasd be a kódot, és kezdődhet a játék!</p>
         <div class="qr" id="qrBox" aria-label="QR-kód a kérdőívhez"></div>
         <div class="qrlink" id="qrLink"></div>
         <div class="row">
@@ -405,11 +405,11 @@ footer { padding-block: 0 40px; }
   }
 
   // ---------- Indítás ----------
-  const link = studentBase;
+  const link = new URL("kutatas/", studentBase).href;   // a QR a UniMatch kérdőívre visz
   $("qrBox").innerHTML = qrSvg(link);
   $("qrLink").innerHTML = `vagy nyissátok meg: <a href="${esc(link)}" style="color:var(--ink);font-weight:600">${esc(link.replace(/^https?:\/\//, ""))}</a>`;
   $("copyLink").onclick = e => { if (navigator.clipboard) navigator.clipboard.writeText(link).then(() => { e.target.textContent = "Másolva"; setTimeout(() => { e.target.textContent = "Link másolása"; }, 1500); }, () => {}); };
-  $("dlQr").onclick = () => downloadQr(link, "teszt");
+  $("dlQr").onclick = () => downloadQr(link, "unimatch");
   $("offNote").hidden = !DEMO;
   showClearInfo();
   refresh();
