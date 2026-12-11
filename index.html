@@ -456,7 +456,7 @@ footer { padding-block: 0 40px; }
     const kind = k.includes("köszöntő") ? "köszöntő, küldetésnyilatkozat" : k.includes("miért") ? "„Miért válassz minket?” szöveg" : k.includes("bemutató") ? "bemutatkozó szöveg" : "";
     return s + (kind ? ` (${kind})` : "");
   };
-  const channel = (rep, k) => rep.t[k] === "1" && rep.i[k] === "1" ? "szövegben és képen is" : rep.t[k] === "1" ? "a szövegben" : "a képi anyagban";
+  const channel = (rep, k) => "Az egyetem weboldalán " + (rep.t[k] === "1" && rep.i[k] === "1" ? "szövegben és képen is megjelenik." : rep.t[k] === "1" ? "szövegben jelenik meg." : "képen jelenik meg.");
   const seeks = k => `${SHORT[2 * k]} · ${SHORT[2 * k + 1]}`;
 
   function reportHtml(ui, dc) {
@@ -487,14 +487,9 @@ footer { padding-block: 0 40px; }
       <div class="locked">
         <div class="lockbar"><span class="lockic" aria-hidden="true">🔒</span><b>Részletes jelentés</b><span class="badge">A próbaidőszakban ingyenes</span></div>
         ${rep.q ? `<blockquote class="rquote">„${esc(rep.q)}”<cite>Az egyetem fő üzenete</cite></blockquote>` : ""}
-        <div class="rsec meet"><h4>Ahol találkoztok</h4>${meet.length ? `<ul>${meet.map(k => item(k, `<span class="chan">Az ígéretben: ${channel(rep, k)}</span>`)).join("")}</ul>` : `<p class="empty">A számodra fontos szempontok közül egyik sem szerepel az egyetem márkaígéretében.</p>`}</div>
+        <div class="rsec meet"><h4>Ahol találkoztok</h4>${meet.length ? `<ul>${meet.map(k => item(k, `<span class="chan">${channel(rep, k)}</span>`)).join("")}</ul>` : `<p class="empty">A számodra fontos szempontok közül egyik sem szerepel az egyetem márkaígéretében.</p>`}</div>
         <div class="rsec gap"><h4>Amit keresel, de az ígéretben nem szerepel</h4>${gap.length ? `<p class="sub">Ezekre érdemes rákérdezni a nyílt napon vagy a hallgatóknál:</p><ul>${gap.map(k => item(k, `<span class="ask">Kérdezd meg: ${esc(ASK[k])}</span>`)).join("")}</ul>` : `<p class="empty">Minden, ami neked fontos, megjelenik az egyetem márkaígéretében.</p>`}</div>
-        <div class="rsec extra"><h4>Amit az egyetem hangsúlyoz, de neked kevésbé fontos</h4>${extra.length ? `<ul>${extra.map(k => `<li><b>${esc(DOMAINS[k][0])}</b><span class="chan">Az ígéretben: ${channel(rep, k)}</span></li>`).join("")}</ul>` : `<p class="empty">Az egyetem nem hangsúlyoz olyat, ami neked kevésbé fontos.</p>`}</div>
-        <div class="rnote">
-          <h4>Mit mutat ez a jelentés, és mit nem?</h4>
-          <p>A jelentés kommunikációs illeszkedést mutat: azt, hogy az egyetem saját márkaígérete (${esc(where(rep))}) mennyire szól azokról a szempontokról, amelyek neked fontosak. Minden dimenziónál azt rögzítettük, hogy megjelenik-e a szövegben vagy a képi anyagban.</p>
-          <p>Ha valami „nem szerepel az ígéretben”, az csak annyit jelent, hogy ebben a szövegben nem jelent meg, és nem azt, hogy az egyetem nem kínálja. A jelentés nem minősíti az egyetemet és a képzést. A pontos tájékozódáshoz nézd meg a kar honlapját, és kérdezz a nyílt napon.</p>
-        </div>
+        <div class="rsec extra"><h4>Amit az egyetem hangsúlyoz, de neked kevésbé fontos</h4>${extra.length ? `<ul>${extra.map(k => `<li><b>${esc(DOMAINS[k][0])}</b><span class="chan">${channel(rep, k)}</span></li>`).join("")}</ul>` : `<p class="empty">Az egyetem nem hangsúlyoz olyat, ami neked kevésbé fontos.</p>`}</div>
       </div>`;
   }
 
