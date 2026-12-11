@@ -354,10 +354,6 @@ footer { padding-block: 0 40px; }
             <span class="v">${topCnt[k]} fő</span></div>`).join("")}
         </div>
         <p class="method">Minden diáknál azt a szempontot számoltuk, amely a saját profiljában a legerősebb.</p>
-      </div>
-      <div class="sheet talk">
-        <h3>Kérdések a közös beszélgetéshez</h3>
-        <ol>${talkDims.map(k => `<li>${esc(TALK[k])}<span>${esc(DOMAINS[k])}: ${why(k)}</span></li>`).join("")}</ol>
       </div>`;
   }
 
