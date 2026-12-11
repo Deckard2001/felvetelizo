@@ -17,14 +17,17 @@
  *  – A „kutatas” lapot (egy sor egy résztvevő, a kezdő és a záró kérdőív összekapcsolva) és a „valaszok”
  *    lapot (a teszt kitöltései) a szkript 5 percenként magától újraépíti a naplóból. Azonnal is
  *    frissítheted: a táblázat menüjében Felvételiző → Táblázatok frissítése most.
- *  – Ezt a két lapot ne szerkeszd kézzel, mert a következő frissítés felülírja. A „naplo” a nyers adat.
- *  – Név, e-mail-cím vagy IP-cím nem kerül rögzítésre.
+ *  – A várólistára (varolista/ oldal) feliratkozók a „varolista” lapra kerülnek, egy e-mail-cím egyszer.
+ *  – Ezeket a lapokat ne szerkeszd kézzel, mert a következő frissítés felülírja. A „naplo” a nyers adat.
+ *  – A tesztnél és a kérdőívnél név, e-mail-cím vagy IP-cím nem kerül rögzítésre. E-mail-címet csak a
+ *    várólista kér, és azt a szkript soha nem adja ki (egyik lekérdezés sem tartalmazza).
  */
 
 const NAPLO = "naplo";
 const SHEET_VALASZ = "valaszok";
 const SHEET_KUTATAS = "kutatas";
 const SHEET_CSOPORT = "csoportok";
+const SHEET_VAROLISTA = "varolista";
 const ITEMS = 22;
 const TIPUSOK = ["Akadémikus", "Lázadó", "Kalandvágyó", "Nagyravágyó"];
 const KOD_ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // nincs benne O/0, I/1
@@ -37,7 +40,8 @@ const HEADS = {
   kutatas: ["resztvevo_id", "kitoltokod", "letrehozva", "elo_idopont", "elo1_tudas", "elo2_hasznalna"].concat(ELO3,
     ["teszt_kesz_jelezve", "uto_idopont", "uto1_csillag", "uto2_fizetne", "uto3_igeny", "uto4_megjegyzes", "verzio"]),
   valaszok: ["resztvevo_id", "csoport", "teszt_idopont"].concat(V, ["tipus", "tipus_nev", "verzio"]),
-  csoportok: ["csoport", "nev", "kulcs_hash", "letrehozva"]
+  csoportok: ["csoport", "nev", "kulcs_hash", "letrehozva"],
+  varolista: ["email", "szerep", "felveteli_eve", "feliratkozott", "utoljara"]
 };
 
 // ---------- segédfüggvények ----------
@@ -140,7 +144,7 @@ function readLog_() {
 }
 
 function build_(log, withLoadTest) {
-  const K = {}, T = {};
+  const K = {}, T = {}, W = {};
   log.forEach(e => {
     if (!withLoadTest && e.id.indexOf(TERHELES) === 0) return;
     if (e.ev === "pre" || e.ev === "testdone" || e.ev === "post") {
@@ -156,8 +160,16 @@ function build_(log, withLoadTest) {
       Object.keys(e.adat).forEach(c => { t[c] = e.adat[c]; });
       T[e.id] = t;
     }
+    // Várólista: egy e-mail-cím egy sor; az első feliratkozás ideje marad, a többi adat a legutóbbi
+    if (e.ev === "varolista" && e.adat.email) {
+      const m = String(e.adat.email).toLowerCase();
+      const w = W[m] || (W[m] = { email: m, feliratkozott: e.t });
+      if (e.adat.szerep) w.szerep = e.adat.szerep;
+      if (e.adat.felveteli_eve) w.felveteli_eve = e.adat.felveteli_eve;
+      w.utoljara = e.t;
+    }
   });
-  return { K, T };
+  return { K, T, W };
 }
 
 // A „kutatas” és a „valaszok” lap újraépítése a naplóból (5 percenként és a menüből)
@@ -169,6 +181,7 @@ function osszefesul() {
     const b = build_(readLog_(), false);
     write_(SHEET_KUTATAS, Object.keys(b.K).map(id => b.K[id]));
     write_(SHEET_VALASZ, Object.keys(b.T).map(id => b.T[id]));
+    write_(SHEET_VAROLISTA, Object.keys(b.W).map(m => b.W[m]));
   } finally {
     lock.releaseLock();
   }
@@ -322,6 +335,14 @@ function doPost(e) {
     ev = "test";
     adat = { tipus: tipus >= 1 && tipus <= 4 ? tipus : "", tipus_nev: tipus >= 1 && tipus <= 4 ? TIPUSOK[tipus - 1] : "", verzio: ver };
     V.forEach((c, i) => { adat[c] = Number(v[i]); });
+  } else if (body.action === "varolista") {
+    const email = String(body.email || "").trim().toLowerCase().slice(0, 200);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json_({ ok: false, error: "Hibás e-mail-cím." });
+    if (body.hozzajarul !== true) return json_({ ok: false, error: "Hiányzik a hozzájárulás." });
+    const SZEREP = ["diák", "szülő", "tanár", "más"], EV = ["2027", "2028", "később"];
+    ev = "varolista";
+    adat = { email: text_(email), szerep: SZEREP.indexOf(body.szerep) >= 0 ? body.szerep : "",
+      felveteli_eve: EV.indexOf(String(body.ev)) >= 0 ? String(body.ev) : "" };
   } else {
     return json_({ ok: false, error: "Ismeretlen művelet." });
   }

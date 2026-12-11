@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UniMatch – várólista</title>
+<meta name="description" content="Melyik egyetem illik hozzád? Iratkozz fel a UniMatch várólistájára, és elsőként szólunk, amikor indul.">
+<meta name="theme-color" content="#eceeff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&display=swap">
+<style>
+:root {
+  --bg: #eceeff;
+  --ink: #1b1d4a;
+  --ink-2: #4a4d7a;
+  --paper: #ffffff;
+  --g1: #3a3f9a; --g2: #1f7a4d; --g3: #c2185b; --g4: #d98e00;
+  --t1: #dfe1ff; --t2: #d3f0e1; --t3: #ffd9e7; --t4: #ffe9bf;
+  --err: #b3261e;
+  --font: "Bricolage Grotesque", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --hard: 5px 5px 0 var(--ink);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+html, body { overflow-x: hidden; }
+@supports (overflow: clip) { html, body { overflow-x: clip; } }
+body {
+  margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink);
+  font-family: var(--font); font-size: 17px; line-height: 1.5;
+  /* finom pöttyös háttér, mint egy matricás füzetlap */
+  background-image: radial-gradient(rgba(27, 29, 74, .09) 1.2px, transparent 1.3px);
+  background-size: 22px 22px;
+}
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--g3); outline-offset: 3px; }
+
+.page {
+  max-width: 1080px; margin: 0 auto; padding: 22px 20px 40px;
+  display: grid; gap: 28px;
+  grid-template-columns: 1fr;
+  grid-template-areas: "brand" "fan" "copy" "foot";
+}
+.brand { grid-area: brand; display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 22px; letter-spacing: -.02em; }
+.brand .mark { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; width: 26px; height: 26px; transform: rotate(-8deg); }
+.brand .mark i { border-radius: 50%; }
+.brand .mark i:nth-child(1) { background: var(--g1); }
+.brand .mark i:nth-child(2) { background: var(--g3); }
+.brand .mark i:nth-child(3) { background: var(--g2); }
+.brand .mark i:nth-child(4) { background: var(--g4); }
+
+/* ---------- A kártyalegyező: a négy felvételizőtípus ---------- */
+.fan { grid-area: fan; position: relative; height: 300px; margin: 0 auto; width: min(100%, 420px); cursor: pointer; -webkit-tap-highlight-color: transparent; border: 0; background: none; padding: 0; font: inherit; color: inherit; }
+.card {
+  position: absolute; left: 50%; bottom: 8px; width: 41%; aspect-ratio: 4 / 5.35;
+  border-radius: 14px; background: var(--paper); border: 2.5px solid var(--ink); box-shadow: var(--hard);
+  padding: 7px 7px 0; display: flex; flex-direction: column;
+  transform-origin: 50% 110%;
+  transition: transform .55s cubic-bezier(.2, .9, .25, 1.15);
+}
+.card .art { flex: 1; border-radius: 9px; background: var(--tint); overflow: hidden; display: flex; align-items: flex-end; justify-content: center; }
+.card img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block; }
+.card .nm { font-weight: 800; font-size: clamp(14px, 4vw, 17px); letter-spacing: -.01em; padding: 6px 4px 8px; color: var(--c); text-align: center; line-height: 1.1; }
+.c1 { --c: var(--g1); --tint: var(--t1); }
+.c2 { --c: var(--g2); --tint: var(--t2); }
+.c3 { --c: var(--g3); --tint: var(--t3); }
+.c4 { --c: var(--g4); --tint: var(--t4); }
+/* pozíciók: p0 leghátul, p3 elöl */
+.p0 { z-index: 1; transform: translateX(-50%) translateX(-46%) rotate(-11deg); }
+.p1 { z-index: 2; transform: translateX(-50%) translateX(-16%) rotate(-4deg) translateY(-10px); }
+.p2 { z-index: 3; transform: translateX(-50%) translateX(16%) rotate(4deg) translateY(-10px); }
+.p3 { z-index: 4; transform: translateX(-50%) translateX(46%) rotate(11deg); }
+.fan-hint { position: absolute; right: 2px; top: 0; font-size: 13px; font-weight: 500; color: var(--ink-2); background: var(--paper); border: 2px solid var(--ink); border-radius: 999px; padding: 3px 11px; transform: rotate(6deg); z-index: 6; }
+
+/* ---------- Szöveg és űrlap ---------- */
+.copy { grid-area: copy; display: grid; gap: 22px; align-content: start; max-width: 560px; }
+h1 { margin: 0; font-weight: 800; font-size: clamp(40px, 11vw, 74px); line-height: .95; letter-spacing: -.035em; font-variation-settings: "opsz" 96; text-wrap: balance; }
+.lead { margin: 0; font-size: 19px; color: var(--ink-2); max-width: 30em; text-wrap: pretty; }
+
+.panel { background: var(--paper); border: 2.5px solid var(--ink); border-radius: 18px; box-shadow: var(--hard); padding: 22px 20px; display: grid; gap: 18px; }
+.field { display: grid; gap: 7px; }
+.lbl { font-weight: 700; font-size: 16px; }
+.lbl small { font-weight: 400; color: var(--ink-2); font-size: 14px; }
+input[type=email] {
+  font: inherit; font-size: 18px; color: var(--ink); width: 100%;
+  padding: 13px 14px; border: 2px solid var(--ink); border-radius: 11px; background: #fbfbff;
+}
+input[type=email]::placeholder { color: #9a9cc0; }
+input[type=email]:focus { outline: none; box-shadow: 0 0 0 3px var(--t3); border-color: var(--g3); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; border: 0; padding: 0; margin: 0; min-width: 0; }
+.chips legend { padding: 0; margin-bottom: 8px; }
+.chip { position: relative; }
+.chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.chip span {
+  display: inline-block; padding: 8px 15px; border: 2px solid var(--ink); border-radius: 999px;
+  font-weight: 500; background: var(--paper); transition: transform .15s, background .15s, color .15s;
+}
+.chip input:checked + span { background: var(--c, var(--ink)); color: #fff; border-color: var(--c, var(--ink)); transform: rotate(-3deg); }
+.chip input:focus-visible + span { outline: 3px solid var(--g3); outline-offset: 2px; }
+.chips .chip:nth-of-type(1) { --c: var(--g1); }
+.chips .chip:nth-of-type(2) { --c: var(--g2); }
+.chips .chip:nth-of-type(3) { --c: var(--g3); }
+.chips .chip:nth-of-type(4) { --c: var(--g4); }
+#yearBox[hidden] { display: none; }
+
+.consent { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: start; font-size: 15px; color: var(--ink-2); line-height: 1.45; cursor: pointer; }
+.consent input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--g3); cursor: pointer; }
+
+.btn {
+  font: inherit; font-weight: 800; font-size: 19px; letter-spacing: -.01em;
+  color: #fff; background: var(--g3); border: 2.5px solid var(--ink); border-radius: 13px;
+  padding: 14px 24px; box-shadow: 4px 4px 0 var(--ink); cursor: pointer; justify-self: start;
+  transition: transform .1s, box-shadow .1s;
+}
+.btn:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--ink); }
+.btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+.btn[disabled] { opacity: .65; cursor: wait; }
+.msg { margin: 0; font-size: 15px; font-weight: 500; }
+.msg.err { color: var(--err); }
+.msg:empty { display: none; }
+
+.done { display: grid; gap: 10px; }
+.done h2 { margin: 0; font-size: clamp(30px, 8vw, 40px); font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+.done p { margin: 0; color: var(--ink-2); }
+.done b { color: var(--ink); word-break: break-all; }
+.linkbtn { font: inherit; font-size: 15px; background: none; border: 0; padding: 0; color: var(--ink-2); text-decoration: underline; cursor: pointer; justify-self: start; }
+
+.what { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.what li { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; font-size: 16px; }
+.what img { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--ink); background: var(--tint); object-fit: cover; }
+.what h2 { margin: 0 0 2px; font-size: 18px; font-weight: 800; letter-spacing: -.01em; }
+
+.foot { grid-area: foot; font-size: 14px; color: var(--ink-2); text-align: center; padding-top: 10px; }
+
+@media (min-width: 860px) {
+  .page { padding: 34px 32px 48px; grid-template-columns: 1.05fr .95fr; column-gap: 56px;
+    grid-template-areas: "brand brand" "copy fan" "foot foot"; }
+  .fan { position: sticky; top: 40px; height: 520px; width: 100%; max-width: 460px; align-self: start; }
+  .card { bottom: 40px; width: 52%; }
+  .fan-hint { top: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card, .chip span, .btn { transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>UniMatch</div>
+
+  <button type="button" class="fan" id="fan" aria-label="A négy felvételizőtípus kártyája. Koppints a keveréshez.">
+    <span class="fan-hint" aria-hidden="true">Koppints rá!</span>
+    <span class="card c1" data-k="0"><span class="art"><img src="../img/akademikusok.webp?v=2" alt="" width="640" height="800"></span><span class="nm">Akadémikus</span></span>
+    <span class="card c2" data-k="1"><span class="art"><img src="../img/lazadok.webp?v=2" alt="" width="640" height="800"></span><span class="nm">Lázadó</span></span>
+    <span class="card c3" data-k="2"><span class="art"><img src="../img/kalandvagyok.webp?v=2" alt="" width="640" height="800"></span><span class="nm">Kalandvágyó</span></span>
+    <span class="card c4" data-k="3"><span class="art"><img src="../img/nagyravagyok.webp?v=2" alt="" width="640" height="800"></span><span class="nm">Nagyravágyó</span></span>
+  </button>
+
+  <main class="copy">
+    <h1>Melyik egyetem illik hozzád?</h1>
+    <p class="lead">A UniMatch hamarosan megmutatja. Iratkozz fel a várólistára, és elsőként szólunk, amikor elindul.</p>
+
+    <section class="panel" id="formPanel" aria-labelledby="formTitle">
+      <h2 id="formTitle" class="lbl" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Feliratkozás a várólistára</h2>
+      <form id="form" novalidate style="display:grid;gap:18px">
+        <label class="field">
+          <span class="lbl">E-mail-cím</span>
+          <input type="email" id="email" name="email" autocomplete="email" inputmode="email" placeholder="te@pelda.hu" required>
+        </label>
+
+        <fieldset class="chips" id="roleBox">
+          <legend class="lbl">Ki vagy? <small>(nem kötelező)</small></legend>
+          <label class="chip"><input type="radio" name="szerep" value="diák"><span>Diák</span></label>
+          <label class="chip"><input type="radio" name="szerep" value="szülő"><span>Szülő</span></label>
+          <label class="chip"><input type="radio" name="szerep" value="tanár"><span>Tanár</span></label>
+          <label class="chip"><input type="radio" name="szerep" value="más"><span>Más</span></label>
+        </fieldset>
+
+        <fieldset class="chips" id="yearBox" hidden>
+          <legend class="lbl">Mikor felvételizel?</legend>
+          <label class="chip"><input type="radio" name="ev" value="2027"><span>2027-ben</span></label>
+          <label class="chip"><input type="radio" name="ev" value="2028"><span>2028-ban</span></label>
+          <label class="chip"><input type="radio" name="ev" value="később"><span>Később</span></label>
+        </fieldset>
+
+        <label class="consent">
+          <input type="checkbox" id="consent">
+          <span>Elmúltam 16 éves (vagy a szüleim beleegyeztek), és kérem, hogy a UniMatch indulásáról e-mailt kapjak. A címemet másra nem használjátok, és bármikor kérhetem a törlését.</span>
+        </label>
+
+        <button type="submit" class="btn" id="submitBtn">Feliratkozom</button>
+        <p class="msg" id="msg" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="panel done" id="donePanel" hidden tabindex="-1" aria-live="polite">
+      <h2>Fent vagy a listán!</h2>
+      <p id="doneText"></p>
+      <button type="button" class="linkbtn" id="againBtn">Másik címet adok meg</button>
+    </section>
+
+    <ul class="what">
+      <li class="c1"><img src="../img/akademikusok-arc.webp?v=2" alt="" width="34" height="34"><div><h2>Kiderül, milyen felvételiző vagy</h2>Akadémikus, lázadó, kalandvágyó vagy nagyravágyó, és mi számít neked igazán.</div></li>
+      <li class="c2"><img src="../img/lazadok-arc.webp?v=2" alt="" width="34" height="34"><div><h2>Összevetjük az egyetemekkel</h2>Megnézzük, mennyire szól rólad az, amit a magyar egyetemek magukról ígérnek.</div></li>
+      <li class="c3"><img src="../img/kalandvagyok-arc.webp?v=2" alt="" width="34" height="34"><div><h2>Kérdéseket kapsz a nyílt napra</h2>Azokról a dolgokról, amelyek neked fontosak, de az egyetem hallgat róluk.</div></li>
+    </ul>
+  </main>
+
+  <footer class="foot">© Lázár 2026</footer>
+</div>
+
+<script>
+(() => {
+  // A Google Apps Script webalkalmazás címe (ugyanaz, mint a többi oldalon). Üresen bemutató módban fut.
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzVieMpcAmVEfF6lWW2pcj4hWoZ8wQ20_WsbySRb9GXACoLlhUy08mH-HlPwHIGCES2/exec";
+  const PENDING_KEY = "unimatch_varolista_kuldesre";
+  const DONE_KEY = "unimatch_varolista_kesz";
+  const $ = id => document.getElementById(id);
+  const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } },
+    set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  const newId = () => (crypto.randomUUID ? crypto.randomUUID() : "v-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+
+  // ---------- Kártyák keverése ----------
+  const cards = [...document.querySelectorAll(".card")];
+  let order = [0, 1, 2, 3];               // order[i] = melyik kártya áll az i. helyen (3 = elöl)
+  const paint = () => cards.forEach(c => { c.classList.remove("p0", "p1", "p2", "p3"); c.classList.add("p" + order.indexOf(+c.dataset.k)); });
+  const shuffle = () => { order = [order[3], order[0], order[1], order[2]]; paint(); };
+  paint();
+  $("fan").addEventListener("click", shuffle);
+  cards.forEach(c => c.querySelector("img").addEventListener("error", function () {
+    this.onerror = null; this.src = this.src.split("?")[0] + "?r=" + Date.now();
+  }, { once: true }));
+  function celebrate() {
+    if (reduce) return;
+    let n = 0; const t = setInterval(() => { shuffle(); if (++n >= 4) clearInterval(t); }, 190);
+  }
+
+  // ---------- Űrlap ----------
+  const form = $("form"), msg = $("msg");
+  form.addEventListener("change", e => {
+    if (e.target.name === "szerep") {
+      const diak = e.target.value === "diák";
+      $("yearBox").hidden = !diak;
+      if (!diak) form.querySelectorAll("input[name=ev]").forEach(x => { x.checked = false; });
+    }
+  });
+  const valid = s => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s);
+  const say = (t, err) => { msg.textContent = t; msg.classList.toggle("err", !!err); };
+
+  function showDone(email, offline) {
+    $("formPanel").hidden = true; $("donePanel").hidden = false;
+    $("doneText").innerHTML = offline
+      ? "Elmentettük a címedet. Most nincs internetkapcsolat, de amint lesz, magától elküldjük. Ha addig bezárod az oldalt, a következő megnyitáskor küldjük el."
+      : "Amint indul a UniMatch, levelet küldünk erre a címre: <b></b>";
+    const b = $("doneText").querySelector("b"); if (b) b.textContent = email;
+    $("donePanel").focus({ preventScroll: true });
+    celebrate();
+  }
+
+  let retryTimer = null, attempt = 0;
+  function send(item, quiet) {
+    if (!SCRIPT_URL) return Promise.resolve({ ok: true });     // bemutató mód
+    return fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(item) })
+      .then(r => r.json())
+      .then(j => {
+        if (j && j.ok) { store.set(PENDING_KEY, null); store.set(DONE_KEY, item.email); attempt = 0; return j; }
+        if (j && j.error) { store.set(PENDING_KEY, null); return j; }   // a szerver elutasította: nincs mit újraküldeni
+        throw new Error("retry");
+      })
+      .catch(() => {
+        attempt++;
+        clearTimeout(retryTimer);
+        retryTimer = setTimeout(resend, Math.min(20000, 1500 * 2 ** Math.min(attempt, 5)) * (0.5 + Math.random()));
+        return { ok: false, offline: true };
+      });
+  }
+  function resend() {
+    const p = store.get(PENDING_KEY);
+    if (p) send(p).then(j => { if (j.ok && !$("donePanel").hidden) showDone(p.email); });
+  }
+
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const email = $("email").value.trim();
+    if (!valid(email)) { say("Ez nem tűnik e-mail-címnek. Nézd meg, nem maradt-e ki belőle valami.", true); $("email").focus(); return; }
+    if (!$("consent").checked) { say("A feliratkozáshoz pipáld be a hozzájárulást.", true); $("consent").focus(); return; }
+    const sz = form.querySelector("input[name=szerep]:checked"), ev = form.querySelector("input[name=ev]:checked");
+    const item = { action: "varolista", id: newId(), eid: newId(), ts: new Date().toISOString(),
+      email: email, szerep: sz ? sz.value : "", ev: ev ? ev.value : "", hozzajarul: true };
+    store.set(PENDING_KEY, item);
+    $("submitBtn").disabled = true; say("Küldjük…");
+    send(item).then(j => {
+      $("submitBtn").disabled = false; say("");
+      if (j.ok) showDone(email);
+      else if (j.offline) showDone(email, true);
+      else say(j.error === "Hibás e-mail-cím." ? "Ez nem tűnik e-mail-címnek. Nézd meg, nem maradt-e ki belőle valami." : "Most nem sikerült feliratkozni. Próbáld újra pár perc múlva.", true);
+    });
+  });
+
+  $("againBtn").addEventListener("click", () => {
+    store.set(DONE_KEY, null);
+    form.reset(); $("yearBox").hidden = true; say("");
+    $("donePanel").hidden = true; $("formPanel").hidden = false; $("email").focus();
+  });
+
+  // Indításkor: a félbemaradt küldés pótlása, illetve ha már feliratkozott, azt mutatjuk
+  window.addEventListener("online", resend);
+  const pending = store.get(PENDING_KEY), already = store.get(DONE_KEY);
+  if (pending) { showDone(pending.email, true); resend(); }
+  else if (already) {
+    $("formPanel").hidden = true; $("donePanel").hidden = false;
+    $("doneText").innerHTML = "Ezzel a címmel iratkoztál fel: <b></b>";
+    $("doneText").querySelector("b").textContent = already;
+  }
+})();
+</script>
+</body>
+</html>
