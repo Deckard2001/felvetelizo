@@ -70,22 +70,39 @@ function intIn_(x, lo, hi) {
 function sheet_(name) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName(name);
-  if (!sh) {
-    try {
+  if (sh) return sh;
+  // Létrehozás zárolással: a fejléc előbb kerül a lapra, mint bármelyik adatsor
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    sh = ss.getSheetByName(name);
+    if (!sh) {
       sh = ss.insertSheet(name);
-      sh.appendRow(HEADS[name]);
+      sh.getRange(1, 1, 1, HEADS[name].length).setValues([HEADS[name]]);
       sh.setFrozenRows(1);
-    } catch (err) {
-      // egyszerre több kérés próbálta létrehozni: a másik már megcsinálta
-      sh = ss.getSheetByName(name);
-      if (!sh) throw err;
+      SpreadsheetApp.flush();
     }
+  } finally {
+    lock.releaseLock();
   }
   return sh;
 }
+const isHead_ = (name, r) => String(r[0]) === HEADS[name][0] && String(r[1]) === HEADS[name][1];
 function rows_(name) {
-  const data = sheet_(name).getDataRange().getValues();
-  return data.slice(1);
+  return sheet_(name).getDataRange().getValues().filter(r => !isHead_(name, r) && r.some(x => x !== ""));
+}
+
+// Ha a napló fejléce nem az első sorban van, beszúrja felülre, és törli a máshová került fejlécsort.
+// Csak sorbeszúrás és -törlés, ezért a közben érkező új sorok nem vesznek el.
+function fixLogHeader_() {
+  const sh = sheet_(NAPLO), data = sh.getDataRange().getValues();
+  if (data.length && isHead_(NAPLO, data[0])) return;
+  const stray = [];
+  data.forEach((r, i) => { if (isHead_(NAPLO, r)) stray.push(i + 1); });
+  for (let k = stray.length - 1; k >= 0; k--) sh.deleteRow(stray[k]);
+  sh.insertRowBefore(1);
+  sh.getRange(1, 1, 1, HEADS[NAPLO].length).setValues([HEADS[NAPLO]]);
+  sh.setFrozenRows(1);
 }
 
 // ---------- csoportok (gyorsítótárral, hogy a sok diák ne olvassa egyszerre a lapot) ----------
@@ -148,6 +165,7 @@ function osszefesul() {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(30000)) return;
   try {
+    fixLogHeader_();
     const b = build_(readLog_(), false);
     write_(SHEET_KUTATAS, Object.keys(b.K).map(id => b.K[id]));
     write_(SHEET_VALASZ, Object.keys(b.T).map(id => b.T[id]));
@@ -194,10 +212,17 @@ function terhelesTorlese() {
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
+    fixLogHeader_();
     const sh = sheet_(NAPLO), data = sh.getDataRange().getValues();
-    const keep = data.filter((r, i) => i === 0 || String(r[3]).indexOf(TERHELES) !== 0);
-    sh.clearContents();
-    sh.getRange(1, 1, keep.length, HEADS.naplo.length).setValues(keep);
+    // összefüggő blokkok alulról felfelé, hogy a sorszámok ne csússzanak el
+    let i = data.length - 1;
+    while (i >= 1) {
+      if (String(data[i][3]).indexOf(TERHELES) !== 0) { i--; continue; }
+      let j = i;
+      while (j - 1 >= 1 && String(data[j - 1][3]).indexOf(TERHELES) === 0) j--;
+      sh.deleteRows(j + 1, i - j + 1);
+      i = j - 1;
+    }
   } finally {
     lock.releaseLock();
   }
