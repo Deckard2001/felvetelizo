@@ -174,7 +174,7 @@ footer { padding-block: 0 40px; }
   <button type="button" class="linkbtn" id="resetBtn" hidden>Nem te kezdted el ezen az eszközön? Új kitöltés indítása</button>
 </main>
 
-<footer class="wrap"><p class="foot" id="demoNote" hidden>Bemutató mód: az adatgyűjtés még nincs bekapcsolva, ezért semmi nem kerül rögzítésre.</p><p class="foot" style="margin-top:6px"><a href="qr.html" style="color:var(--muted)">QR-kód kivetítéshez</a></p></footer>
+<footer class="wrap"><p class="foot" id="saveState" aria-live="polite" style="margin-bottom:8px"></p><p class="foot" id="demoNote" hidden>Bemutató mód: az adatgyűjtés még nincs bekapcsolva, ezért semmi nem kerül rögzítésre.</p><p class="foot" style="margin-top:6px"><a href="qr.html" style="color:var(--muted)">QR-kód kivetítéshez</a></p></footer>
 
 <script>
 (() => {
@@ -209,10 +209,59 @@ footer { padding-block: 0 40px; }
   const save = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} };
   let P = load();
 
-  const api = {
-    get: q => fetch(SCRIPT_URL + "?" + new URLSearchParams(q)).then(r => r.json()),
-    post: b => fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(Object.assign({ ver: APP_VER }, b)) }).then(r => r.json())
-  };
+  const api = { get: q => fetch(SCRIPT_URL + "?" + new URLSearchParams(q)).then(r => r.json()) };
+  // A hat karakteres kitöltőkódot a böngésző állítja elő, így senkinek nem kell a szerverre várnia
+  const ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const newKod = () => { const a = new Uint32Array(6); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : a.forEach((_, i) => { a[i] = Math.random() * 4294967296; }); return Array.from(a, x => ABC[x % ABC.length]).join(""); };
+  // ----- Küldési sor -----
+  // A válaszok a böngészőben várnak, amíg a szerver át nem veszi őket. Hiba esetén a háttérben,
+  // egyre ritkábban és véletlenszerű csúsztatással újrapróbáljuk; ha közben bezárják az oldalt,
+  // a következő megnyitáskor küldjük el. Minden tétel saját azonosítót kap, így a szerver az
+  // ismételt küldést csak egyszer veszi figyelembe.
+  const OUTBOX_KEY = "felv_kuldesre_var";
+  const outbox = (() => {
+    let mem = null, busy = false, attempt = 0, timer = null;
+    const subs = [];
+    const load = () => { try { return JSON.parse(localStorage.getItem(OUTBOX_KEY) || "[]"); } catch (e) { return []; } };
+    const save = () => { try { localStorage.setItem(OUTBOX_KEY, JSON.stringify(mem)); } catch (e) {} };
+    const items = () => (mem || (mem = load()));
+    const notify = () => subs.forEach(f => { try { f(items().length); } catch (e) {} });
+    const schedule = ms => { clearTimeout(timer); timer = setTimeout(flush, ms); };
+    function flush() {
+      if (!SCRIPT_URL || busy) return;
+      const q = items();
+      if (!q.length) { notify(); return; }
+      busy = true;
+      const item = q[0];
+      fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(item) })
+        .then(r => r.json())
+        .then(j => {
+          if (j && (j.ok || j.error)) { mem = items().filter(x => x.eid !== item.eid); save(); attempt = 0; }
+          else throw new Error("retry");
+        })
+        .catch(() => { attempt++; })
+        .then(() => {
+          busy = false; notify();
+          if (items().length) schedule(attempt ? Math.min(20000, 1500 * 2 ** Math.min(attempt, 5)) * (0.5 + Math.random()) : 30);
+        });
+    }
+    window.addEventListener("online", () => schedule(200));
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) schedule(200); });
+    return {
+      add(body) { body.eid = newId(); body.ts = new Date().toISOString(); items().push(body); save(); notify(); schedule(Math.random() * 1500); return body.eid; },
+      has: eid => items().some(x => x.eid === eid),
+      size: () => items().length,
+      on: f => subs.push(f),
+      start: () => { if (items().length) schedule(500 + Math.random() * 1500); }
+    };
+  })();
+
+  const send = (action, extra) => { if (SCRIPT_URL) outbox.add(Object.assign({ action, id: P.id, kod: P.kod, ver: APP_VER }, extra || {})); };
+  // Mentési állapot a lap alján
+  outbox.on(n => {
+    const el = $("saveState"); if (!el || !SCRIPT_URL) return;
+    el.textContent = n ? "A válaszaid mentése folyamatban. Ha most bezárod az oldalt, a következő megnyitáskor küldjük el." : (P && P.pre ? "Minden válaszodat rögzítettük." : "");
+  });
 
   // ---------- kérdések ----------
   let rankOrder = [];
@@ -278,24 +327,17 @@ footer { padding-block: 0 40px; }
       $("preErr").hidden = false; $(miss[0]).scrollIntoView({ behavior: "smooth", block: "center" }); return;
     }
     $("preErr").hidden = true;
-    const id = newId();
-    const done = kod => { P = { id, kod, consent: true, pre: true, test: false, post: false, justPre: true }; save(P); view(); };
-    if (!SCRIPT_URL) { done("DEMO1"); return; }
-    $("preBtn").disabled = true;
-    api.post({ action: "pre", id, pre }).then(j => {
-      $("preBtn").disabled = false;
-      if (!j.ok) throw new Error(j.error || "");
-      done(j.kod);
-    }).catch(err => { $("preBtn").disabled = false; $("preErr").textContent = (err && err.message) || "A mentés most nem sikerült. Ellenőrizd az internetkapcsolatot, és próbáld újra."; $("preErr").hidden = false; });
+    P = { id: newId(), kod: newKod(), consent: true, pre: true, test: false, post: false, justPre: true };
+    save(P);
+    send("pre", { pre });
+    view();
   });
 
   // ---------- 2. lépés: a teszt kitöltésének jelzése ----------
   $("testDoneBtn").addEventListener("click", () => {
-    const done = () => { P.test = true; delete P.justPre; save(P); view(); };
-    if (!SCRIPT_URL) { done(); return; }
-    $("testDoneBtn").disabled = true; $("testErr").hidden = true;
-    api.post({ action: "testdone", id: P.id }).then(j => { $("testDoneBtn").disabled = false; if (!j.ok) throw new Error(j.error || ""); done(); })
-      .catch(err => { $("testDoneBtn").disabled = false; $("testErr").textContent = (err && err.message) || "Most nem érjük el a szervert. Próbáld újra."; $("testErr").hidden = false; });
+    P.test = true; delete P.justPre; save(P);
+    send("testdone");
+    view();
   });
 
   // ---------- 3. lépés mentése ----------
@@ -304,11 +346,9 @@ footer { padding-block: 0 40px; }
     const miss = [["post1", post.stars], ["post2", post.pay]].filter(([, v]) => v === null).map(([id]) => id);
     if (miss.length) { miss.forEach(id => $(id).classList.add("missing")); $("postErr").textContent = "Az első két kérdésre kérjük, válaszolj."; $("postErr").hidden = false; $(miss[0]).scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     $("postErr").hidden = true;
-    const done = () => { P.post = true; save(P); view(); };
-    if (!SCRIPT_URL) { done(); return; }
-    $("postBtn").disabled = true;
-    api.post({ action: "post", id: P.id, post }).then(j => { $("postBtn").disabled = false; if (!j.ok) throw new Error(j.error || ""); done(); })
-      .catch(err => { $("postBtn").disabled = false; $("postErr").textContent = (err && err.message) || "A mentés most nem sikerült. Próbáld újra."; $("postErr").hidden = false; });
+    P.post = true; save(P);
+    send("post", { post });
+    view();
   });
 
   // ---------- folytatás kitöltőkóddal ----------
@@ -336,6 +376,7 @@ footer { padding-block: 0 40px; }
   if (CONTACT) $("contactLine").textContent = "Kérdés esetén: " + CONTACT; else $("contactLine").hidden = true;
   if (P) { delete P.justPre; }
   view();
+  outbox.start();
 })();
 </script>
 </body>

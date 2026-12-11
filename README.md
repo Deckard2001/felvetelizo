@@ -28,7 +28,7 @@ Két külön alkalmazás van a repóban, közös adatgyűjtő szkripttel:
 
 ## Hogyan működik a kutatás folytatása?
 
-1. A diák beolvassa a QR-kódot, elfogadja a tájékoztatót, és kitölti a három kezdő kérdést. A böngészője megjegyez egy véletlen azonosítót, és kap egy ötjegyű kitöltőkódot is.
+1. A diák beolvassa a QR-kódot, elfogadja a tájékoztatót, és kitölti a három kezdő kérdést. A böngészője megjegyez egy véletlen azonosítót, és kap egy hat karakteres kitöltőkódot is.
 2. Megnyitja és kitölti a tesztet. Közben be is zárhatja az oldalt.
 3. Újra beolvassa ugyanazt a QR-kódot, jelzi, hogy kitöltötte a tesztet, és megkapja a négy záró kérdést.
 
@@ -49,6 +49,18 @@ Amíg a `SCRIPT_URL` üres, minden oldal bemutató módban működik, és semmit
 
 Ha később módosítod a szkriptet, a **Telepítések kezelése** menüben a meglévő telepítéshez adj új verziót, így az URL nem változik.
 
+## Sok egyidejű kitöltő
+
+A Google egy fiók szkriptjeit egyszerre legfeljebb 30 példányban futtatja, ezért a rendszer úgy készült, hogy a csúcsokat is kibírja:
+
+- **A diák telefonja nem vár a szerverre.** A kitöltőkódot a böngésző állítja elő. A válaszokat a böngésző eltárolja, és a háttérben addig küldi, amíg a szerver át nem veszi őket: hiba esetén egyre ritkábban, véletlenszerű csúsztatással próbálja újra. Ha a diák közben bezárja az oldalt, a következő megnyitáskor küldi el, ami még nem ment el. A kitöltés ideje a diák böngészője szerint kerül a táblázatba, akkor is, ha a válasz később ér be.
+- **A szkript csak hozzáfűz.** Minden beérkező lépés egyetlen új sor a `naplo` lapon, ehhez nem kell beolvasni a táblázatot, és nem kell zárolni. Az ismételt küldések saját azonosítójuk alapján csak egyszer számítanak.
+- **Összefésülés 5 percenként.** A `kutatas` és a `valaszok` lapot a szkript 5 percenként magától újraépíti a naplóból (az időzítést az első beérkező válasz után magától beállítja). Azonnal is frissítheted: a táblázat menüjében **Felvételiző → Táblázatok frissítése most**. Ezt a két lapot ne szerkeszd kézzel, a `naplo` a nyers adat.
+
+Szimulált próbán 200 egyidejű kitöltő mind a négy lépése hiánytalanul beérkezett, és a duplikált küldések nem okoztak duplikált sort, akkor is, ha a kérések 30%-át elutasította, 10%-ánál pedig elveszítette a választ a szimulált szerver.
+
+**Terheléses próba élesben:** https://deckard2001.github.io/felvetelizo/terheles.html. Ez a valódi szkript felé indít sok szimulált kitöltőt, és megmutatja, hány küldés sikerült elsőre, és mennyi idő alatt ért be minden. A próba sorai a `terheles-` azonosítóval kerülnek a naplóba, az összefésült lapokon nem jelennek meg. Utána: **Felvételiző → Terheléses próba sorainak törlése**.
+
 ## Mi kerül a táblázatba?
 
 **`kutatas` munkalap: az előtte–utána kérdőív.** Egy sor egy résztvevő, a kezdő és a záró kérdőív a résztvevő azonosítója alapján ugyanabba a sorba kerül.
@@ -56,7 +68,7 @@ Ha később módosítod a szkriptet, a **Telepítések kezelése** menüben a me
 | Oszlop | Tartalom |
 |---|---|
 | `resztvevo_id` | véletlen azonosító |
-| `kitoltokod` | ötjegyű kód a folytatáshoz |
+| `kitoltokod` | hat karakteres kód a folytatáshoz |
 | `letrehozva`, `elo_idopont` | a kezdő kérdőív ideje |
 | `elo1_tudas` | 1–6, a válaszlehetőségek sorrendjében; 6 = nem tervez magyarországi egyetemen továbbtanulni |
 | `elo2_hasznalna` | 1–5 |
@@ -69,6 +81,8 @@ Ha később módosítod a szkriptet, a **Telepítések kezelése** menüben a me
 | `verzio` | az alkalmazás verziója |
 
 Ha egy időpontoszlop üres, az a lépés még nincs kész.
+
+**`naplo` munkalap: a nyers adat.** Minden beérkezett lépés egy sor: időpont, esemény (`pre`, `test`, `testdone`, `post`), az esemény azonosítója, a résztvevő azonosítója, a kitöltőkód, a csoport és a válaszok JSON formában. Ebből épül fel a másik két lap.
 
 **`valaszok` munkalap: a teszt kitöltései.** Egy sor egy kitöltés: `resztvevo_id`, `csoport`, `teszt_idopont`, `v1`–`v22` (1–4), `tipus` (1 = Akadémikus, 2 = Lázadó, 3 = Kalandvágyó, 4 = Nagyravágyó), `tipus_nev`, `verzio`. Ha a diák módosítja a válaszait, a sora frissül.
 

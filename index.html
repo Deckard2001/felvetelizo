@@ -430,10 +430,58 @@ footer { padding-block: 0 40px; }
       }).catch(() => {});
     }
   }
+  // ----- Küldési sor -----
+  // A válaszok a böngészőben várnak, amíg a szerver át nem veszi őket. Hiba esetén a háttérben,
+  // egyre ritkábban és véletlenszerű csúsztatással újrapróbáljuk; ha közben bezárják az oldalt,
+  // a következő megnyitáskor küldjük el. Minden tétel saját azonosítót kap, így a szerver az
+  // ismételt küldést csak egyszer veszi figyelembe.
+  const OUTBOX_KEY = "felv_kuldesre_var";
+  const outbox = (() => {
+    let mem = null, busy = false, attempt = 0, timer = null;
+    const subs = [];
+    const load = () => { try { return JSON.parse(localStorage.getItem(OUTBOX_KEY) || "[]"); } catch (e) { return []; } };
+    const save = () => { try { localStorage.setItem(OUTBOX_KEY, JSON.stringify(mem)); } catch (e) {} };
+    const items = () => (mem || (mem = load()));
+    const notify = () => subs.forEach(f => { try { f(items().length); } catch (e) {} });
+    const schedule = ms => { clearTimeout(timer); timer = setTimeout(flush, ms); };
+    function flush() {
+      if (!SCRIPT_URL || busy) return;
+      const q = items();
+      if (!q.length) { notify(); return; }
+      busy = true;
+      const item = q[0];
+      fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(item) })
+        .then(r => r.json())
+        .then(j => {
+          if (j && (j.ok || j.error)) { mem = items().filter(x => x.eid !== item.eid); save(); attempt = 0; }
+          else throw new Error("retry");
+        })
+        .catch(() => { attempt++; })
+        .then(() => {
+          busy = false; notify();
+          if (items().length) schedule(attempt ? Math.min(20000, 1500 * 2 ** Math.min(attempt, 5)) * (0.5 + Math.random()) : 30);
+        });
+    }
+    window.addEventListener("online", () => schedule(200));
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) schedule(200); });
+    return {
+      add(body) { body.eid = newId(); body.ts = new Date().toISOString(); items().push(body); save(); notify(); schedule(Math.random() * 1500); return body.eid; },
+      has: eid => items().some(x => x.eid === eid),
+      size: () => items().length,
+      on: f => subs.push(f),
+      start: () => { if (items().length) schedule(500 + Math.random() * 1500); }
+    };
+  })();
+
+  // A teszt eredményének elküldése a küldési soron át; "ok", ha a szerver átvette, "pending", ha még a háttérben küldjük
   function sendResult(raw, best) {
     if (!SCRIPT_URL || isSample || !$("consent").checked) return Promise.resolve("off");
-    const body = JSON.stringify({ action: "submit", csoport: GROUP, id: fillId, v: raw, tipus: best + 1, ver: APP_VER });
-    return fetch(SCRIPT_URL, { method: "POST", body }).then(r => r.json()).then(j => j.ok ? "ok" : "err").catch(() => "err");
+    const eid = outbox.add({ action: "test", csoport: GROUP, id: fillId, v: raw, tipus: best + 1, ver: APP_VER });
+    return new Promise(res => {
+      const t0 = Date.now();
+      const tick = () => { if (!outbox.has(eid)) res("ok"); else if (Date.now() - t0 > 8000) { res("pending"); outbox.on(() => { if (!outbox.has(eid) && $("saveStat")) $("saveStat").textContent = "A válaszaidat névtelenül rögzítettük. Köszönjük!"; }); } else setTimeout(tick, 300); };
+      tick();
+    });
   }
 
   // ----- Illeszkedési jelentés -----
@@ -763,9 +811,10 @@ footer { padding-block: 0 40px; }
     $("againBtn").addEventListener("click", () => { $("quiz").reset(); isSample = false; fillId = newId(); update(); show("quiz"); });
     show("result");
     const stat = $("saveStat");
+    if (SCRIPT_URL && !isSample && $("consent").checked) stat.textContent = "A válaszaid mentése folyamatban…";
     sendResult(raw, r.best).then(s => {
       stat.textContent = s === "ok" ? "A válaszaidat névtelenül rögzítettük. Köszönjük!"
-        : s === "err" ? "A válaszaid rögzítése most nem sikerült, de az értékelésed ettől még érvényes."
+        : s === "pending" ? "A válaszaid mentése folyamatban. Ha most bezárod az oldalt, a következő megnyitáskor küldjük el."
         : SCRIPT_URL && !isSample && !$("consent").checked ? "A válaszaidat nem rögzítettük." : "";
     });
   }
@@ -791,6 +840,7 @@ footer { padding-block: 0 40px; }
 
   window.__classify = classify;
   update();
+  outbox.start();
 })();
 </script>
 </body>
