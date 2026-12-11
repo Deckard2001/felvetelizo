@@ -132,6 +132,7 @@ main { display: grid; gap: 20px; padding-bottom: 48px; }
 .talk li { font-size: 15px; }
 .talk li span { display: block; font-size: 12.5px; color: var(--muted); }
 footer { padding-block: 0 40px; }
+.copy { margin-top: 10px; text-align: center; }
 </style>
 </head>
 <body>
@@ -168,13 +169,11 @@ footer { padding-block: 0 40px; }
     </div>
     <div id="dash" style="display:grid;gap:20px"></div>
     <p class="method" id="offNote" hidden>Az adatgyűjtés még nincs bekapcsolva, ezért a felület most bemutató adatokkal működik.</p>
-    <p class="method">A diákok névtelenül töltik ki a tesztet, és csak akkor rögzítjük a válaszaikat, ha hozzájárulnak. Kérjük, mondd el nekik, hogy a kitöltés önkéntes. Ha 16 évesnél fiatalabbak is vannak köztük, a szülői hozzájárulásról az iskola szabályai szerint gondoskodj.</p>
   </section>
 </main>
 
 <footer class="wrap">
-  <p class="method">Az összesítés a 2024-es <i>Milyen felvételiző vagy?</i> kutatás (romániai magyar középiskolások, súlyozott minta, N = 1177) eljárását követi, a csoport eredményeit ehhez a mintához viszonyítjuk.</p>
-  <p class="method" style="margin-top:8px"><a href="index.html" style="color:var(--accent)">← Vissza a kérdőívhez</a></p>
+  <p class="method copy">© Lázár 2026</p>
 </footer>
 
 <script>
@@ -274,7 +273,6 @@ footer { padding-block: 0 40px; }
     });
     return `<svg class="flower" viewBox="0 0 ${W} ${H}" role="img" aria-label="A csoport átlagos profilja a 11 dimenzión">
       <circle class="guide" cx="${cx}" cy="${cy}" r="${R}"/>${petals}
-      <circle class="ring" cx="${cx}" cy="${cy}" r="${rmid.toFixed(1)}"/>
       <circle class="core" cx="${cx}" cy="${cy}" r="${rin - 4}"/>${labels}</svg>`;
   }
 
@@ -334,31 +332,19 @@ footer { padding-block: 0 40px; }
     const EL = 1.0, half = v => Math.min(Math.abs(v), EL) / EL * 50;
     // Beszélgetésindító kérdések: előbb a megosztó, aztán a leginkább eltérő dimenziók
     const talkDims = [...new Set([...divided, ...[...DOMAINS.keys()].sort((a, b) => Math.abs(eff[b]) - Math.abs(eff[a]))])].slice(0, 3);
-    const why = k => divided.includes(k) ? "ebben a legmegosztottabb a csoport" : eff[k] > 0 ? "a csoportnak fontosabb, mint a 2024-es átlag" : "a csoportnak kevésbé fontos, mint a 2024-es átlag";
+    const why = k => divided.includes(k) ? "ebben a legmegosztottabb a csoport" : eff[k] > 0 ? "ezt a csoport kiemelten fontosnak tartja" : "ezt a csoport kevésbé tartja fontosnak";
     $("dash").innerHTML = `
       <div class="sheet">
         <h3>A típusok megoszlása</h3>
         <div style="display:grid;gap:12px">${GROUPS.map(([nm, col, tg], k) => `
           <div class="trow"><span class="tname"><img src="${IMGS[k]}" onerror="this.onerror=null;this.src=this.src.split('?')[0]+'?r='+Date.now()" alt="" width="44" height="44" style="--gc:${col}"><span>${nm}<small>${GROUPS[k][2]}</small></span></span>
-            <div class="ttrack"><div class="tfill" style="width:${share[k] * 100}%;background:${col}"></div><div class="tref" style="left:${REF.share[k] * 100}%"></div></div>
-            <span class="tv"><b>${pct(share[k])}</b> · minta: ${pct(REF.share[k])}</span></div>`).join("")}
+            <div class="ttrack"><div class="tfill" style="width:${share[k] * 100}%;background:${col}"></div></div>
+            <span class="tv"><b>${pct(share[k])}</b></span></div>`).join("")}
         </div>
-        <div class="legend"><span><i class="lg-bar"></i>A csoport</span><span><i class="lg-ref"></i>2024-es minta</span></div>
       </div>
       <div class="sheet">
         <h3>A csoport profilja</h3>
         ${flowerSvg(mean)}
-        <div class="legend"><span><i class="lg-petal"></i>A csoport átlaga</span><span><i class="lg-ring"></i>A 2024-es minta átlaga</span></div>
-        <p class="method">Ami a szaggatott kör fölé nyúlik, az a csoportnak fontosabb, mint a 2024-es minta átlagos kitöltőjének.</p>
-      </div>
-      <div class="sheet">
-        <h3>Miben tér el a csoport a 2024-es mintától?</h3>
-        <div style="display:grid;gap:9px">${effOrd.map(k => `
-          <div class="drow"><span>${esc(DOMAINS[k])}</span>
-            <div class="dtrack"><div class="dbar ${eff[k] >= 0 ? "up" : "down"}" style="${eff[k] >= 0 ? `left:50%` : `right:50%`};width:${half(eff[k]).toFixed(1)}%"></div></div></div>`).join("")}
-          <div class="dcap"><div></div><div><span>← kevésbé fontos</span><span>2024-es átlag</span><span>fontosabb →</span></div></div>
-        </div>
-        <p class="method">A sáv hossza az eltérés nagysága a 2024-es minta szórásához mérve. A rövid sávok a véletlen ingadozás körébe esnek, főleg kis csoportnál.</p>
       </div>
       <div class="sheet">
         <h3>Kinek mi a legfontosabb?</h3>
@@ -368,12 +354,6 @@ footer { padding-block: 0 40px; }
             <span class="v">${topCnt[k]} fő</span></div>`).join("")}
         </div>
         <p class="method">Minden diáknál azt a szempontot számoltuk, amely a saját profiljában a legerősebb.</p>
-      </div>
-      <div class="sheet">
-        <h3>A csoport tagjai a 11 dimenzión</h3>
-        ${stripSvg(people, mean, [...ups, ...downs, ...divided])}
-        <div class="legend">${GROUPS.map(([nm, col]) => `<span><i class="lg-dot" style="background:${col}"></i>${nm}</span>`).join("")}<span><i class="lg-mean"></i>A csoport átlaga</span></div>
-        <p class="method">Minden pont egy diák, színe a típusa. Ahol a pontok szétszóródnak, ott megosztott a csoport, ahol összetömörülnek, ott egységes.</p>
       </div>
       <div class="sheet talk">
         <h3>Kérdések a közös beszélgetéshez</h3>

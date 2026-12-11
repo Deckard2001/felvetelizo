@@ -255,6 +255,7 @@ footer { padding-block: 0 40px; }
 .lg-petal { width: 14px; height: 14px; border-radius: 3px; background: var(--gc); opacity: .9; }
 .lg-line { width: 18px; height: 2px; background: var(--ink); }
 .lg-ring { width: 16px; height: 0; border-top: 2px dashed var(--muted); }
+.copy { margin-top: 10px; text-align: center; }
 </style>
 </head>
 <body>
@@ -302,7 +303,7 @@ footer { padding-block: 0 40px; }
 </div>
 
 <footer class="wrap">
-  <p class="method">A besorolás a 2024-es <i>Milyen felvételiző vagy?</i> kutatás eljárását követi (romániai magyar középiskolások, N = 1177). A válaszokat a kutatás súlyozott mintájához viszonyítva standardizáljuk, majd minden kitöltő saját átlagához centráljuk, így az eredmény azt mutatja, mit tartasz a többi szemponthoz képest fontosabbnak. A kitöltőt a négy elméleti típusprofil közül ahhoz soroljuk, amelyikhez a legközelebb áll.</p>
+  <p class="method copy">© Lázár 2026</p>
 </footer>
 
 <script>
@@ -786,12 +787,6 @@ footer { padding-block: 0 40px; }
         <div class="ucap" id="ucap" aria-live="polite">Koppints egy egyetemre a térképen, és megnyílik a jelentése.</div>
         <div class="maplegend"><span><span class="dot" style="background:var(--gc)"></span>A kiválasztott egyetem</span><span><span class="dot" style="background:var(--muted)"></span>Többi egyetem</span><span><span class="dot" style="background:var(--ink)"></span>Te</span></div>
         <p class="method">Minden pont egy egyetem: minél közelebb van két pont, annál hasonlóbb a két intézmény kommunikációja (többdimenziós skálázás, MDS). A 11 dimenziót két irányba sűrítjük, ezért a térkép csak közelítés. A te helyedet az alapján becsüljük, mennyire hasonlít a profilod az egyes egyetemek kommunikációjára.</p>
-      </div>
-      <div class="sheet mapwrap">
-        <h3>Hol vagy a 2024-es kitöltők között?</h3>
-        ${mapSvg(r.z, r.best)}
-        <div class="maplegend">${GROUPS.map((gg, k) => `<span><span class="dot" style="background:${gg.color}"></span>${gg.plural}</span>`).join("")}<span><span class="dot" style="background:var(--ink)"></span>Te</span></div>
-        <p class="method">Minden pont egy kitöltő a 2024-es kutatásból (N = 1177), színe a típusa. A térkép a 22 szempontot két fő irányba sűríti, ezért a típusok átfedik egymást. A besorolás mind a 22 szempont alapján történik, így a pontod a térképen a szomszédos típus területére is eshet.</p>
       </div>
       <div class="sheet">
         <h3>Mennyire állsz közel a négy típushoz?</h3>
