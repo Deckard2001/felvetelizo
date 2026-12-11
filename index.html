@@ -487,9 +487,9 @@ footer { padding-block: 0 40px; }
       <div class="locked">
         <div class="lockbar"><span class="lockic" aria-hidden="true">🔒</span><b>Részletes jelentés</b><span class="badge">A próbaidőszakban ingyenes</span></div>
         ${rep.q ? `<blockquote class="rquote">„${esc(rep.q)}”<cite>Az egyetem fő üzenete</cite></blockquote>` : ""}
-        <div class="rsec meet"><h4>Ahol találkoztok</h4>${meet.length ? `<ul>${meet.map(k => item(k, `<span class="chan">${channel(rep, k)}</span>`)).join("")}</ul>` : `<p class="empty">A számodra fontos szempontok közül egyik sem szerepel az egyetem márkaígéretében.</p>`}</div>
+        <div class="rsec meet"><h4>Ahol találkoztok</h4>${meet.length ? `<ul>${meet.map(k => item(k)).join("")}</ul>` : `<p class="empty">A számodra fontos szempontok közül egyik sem szerepel az egyetem márkaígéretében.</p>`}</div>
         <div class="rsec gap"><h4>Amit keresel, de az ígéretben nem szerepel</h4>${gap.length ? `<p class="sub">Ezekre érdemes rákérdezni a nyílt napon vagy a hallgatóknál:</p><ul>${gap.map(k => item(k, `<span class="ask">Kérdezd meg: ${esc(ASK[k])}</span>`)).join("")}</ul>` : `<p class="empty">Minden, ami neked fontos, megjelenik az egyetem márkaígéretében.</p>`}</div>
-        <div class="rsec extra"><h4>Amit az egyetem hangsúlyoz, de neked kevésbé fontos</h4>${extra.length ? `<ul>${extra.map(k => `<li><b>${esc(DOMAINS[k][0])}</b><span class="chan">${channel(rep, k)}</span></li>`).join("")}</ul>` : `<p class="empty">Az egyetem nem hangsúlyoz olyat, ami neked kevésbé fontos.</p>`}</div>
+        <div class="rsec extra"><h4>Amit az egyetem hangsúlyoz, de neked kevésbé fontos</h4>${extra.length ? `<ul>${extra.map(k => `<li><b>${esc(DOMAINS[k][0])}</b></li>`).join("")}</ul>` : `<p class="empty">Az egyetem nem hangsúlyoz olyat, ami neked kevésbé fontos.</p>`}</div>
       </div>`;
   }
 
